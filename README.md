@@ -12,6 +12,8 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88CE02?logo=greensock&logoColor=white)
 ![Netlify](https://img.shields.io/badge/Netlify-desplegado-00C7B7?logo=netlify&logoColor=white)
+[![CI](https://github.com/chiissuu/web-portfolio-chisu/actions/workflows/ci.yml/badge.svg)](https://github.com/chiissuu/web-portfolio-chisu/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
 </div>
 
@@ -90,6 +92,10 @@ npm run preview
 `npm run build` deja el sitio estático en `dist/`, listo para subir a cualquier alojamiento de archivos estáticos. Conviene revisarlo con `npm run preview`, porque la política de seguridad de contenido (CSP) solo se aplica a la versión compilada, no al servidor de desarrollo.
 
 El dominio de producción se define en `site`, dentro de [`astro.config.mjs`](astro.config.mjs). Si cambias de dominio, también cambian la URL canónica, el sitemap y la tarjeta al compartir el enlace. En Netlify basta con el [`netlify.toml`](netlify.toml) incluido: ejecuta `npm run build` y publica `dist/`.
+
+## Licencia
+
+El código está bajo la licencia MIT ([LICENSE](LICENSE)). Las imágenes, el logotipo, los textos y la marca chiissuu no están incluidos en esa licencia y no se pueden reutilizar sin permiso.
 
 ## Autor
 
