@@ -1,0 +1,683 @@
+---
+// The project sheets: one dialog with a sheet per project (problem, figures,
+// experiments, decisions, links). A bottom sheet on phones and tablets, a
+// centred panel from 900px. Each has its own address (#project-<slug>), so it
+// can be shared, and the browser's "back" closes it. The cards are still plain
+// links to the repository: without JavaScript, or with Ctrl/middle click, they
+// behave as before. Content in src/content/project-details.js.
+import { X, Share2 } from "lucide-astro";
+import ProjectArt from "./ProjectArt.astro";
+import { projectDetails } from "../content/project-details.js";
+import type { ProjectItem } from "../lib/content-types";
+import type { Locale } from "../lib/i18n";
+
+interface Props {
+  projects: ProjectItem[];
+  locale: Locale;
+}
+
+const { projects, locale } = Astro.props as Props;
+const { ui, items } = projectDetails[locale];
+const details = items as Record<string, (typeof items)[keyof typeof items]>;
+
+// The same tints as the cards (ProjectCard.astro), so the sheet reads as the
+// card opened up.
+const tints = ["#6b4f1d", "#2a5457", "#4a3a6b", "#5b5a1f", "#6b3a22", "#2f4d6b"];
+
+const sheets = projects
+  .filter((project) => project.slug && details[project.slug])
+  .map((project) => {
+    const detail = details[project.slug!] as any;
+    const tint = tints[Math.max(0, parseInt(project.id, 10) - 1) % tints.length];
+    return { project, detail, tint };
+  });
+---
+
+<dialog class="pf" id="pf">
+  <div class="pf-box">
+    <div class="pf-tools">
+      <button type="button" class="pf-tool pf-share" data-copied={ui.copied}>
+        <Share2 size={16} aria-hidden="true" />
+        <span aria-live="polite">{ui.share}</span>
+      </button>
+      <button type="button" class="pf-tool pf-close" aria-label={ui.close}>
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+
+    <div class="pf-scroll">
+      {sheets.map(({ project, detail, tint }) => (
+        <article class="pf-sheet" data-sheet={project.slug} style={`--pf-tint:${tint}`} hidden>
+          <div class="pf-art" aria-hidden="true">
+            {project.art && <ProjectArt kind={project.art} />}
+          </div>
+
+          <div class="pf-body">
+            <p class="pf-kicker">{detail.context}</p>
+            <h2 class="pf-title" id={`pf-title-${project.slug}`} tabindex="-1">{project.title}</h2>
+            <p class="pf-summary">{detail.summary}</p>
+
+            <dl class="pf-figures">
+              {detail.figures.map((figure: { value: string; label: string }) => (
+                <div>
+                  <dt>{figure.label}</dt>
+                  <dd>{figure.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {detail.table && (
+              <Fragment>
+                <h3>{detail.table.title}</h3>
+                <table class:list={["pf-table", { "pf-table--text": detail.table.text }]}>
+                  <thead>
+                    <tr>
+                      {detail.table.columns.map((column: string) => <th scope="col">{column}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.table.rows.map((row: string[], index: number) => (
+                      <tr class:list={{ "is-chosen": index === detail.table.chosen }}>
+                        {row.map((cell, i) =>
+                          i === 0 ? (
+                            <th scope="row">
+                              {cell}
+                              {index === detail.table.chosen && <span class="pf-sr"> ({ui.chosen})</span>}
+                            </th>
+                          ) : (
+                            <td>{cell}</td>
+                          )
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {(detail.table.chosen !== undefined || detail.table.note) && (
+                  <p class="pf-note">
+                    {detail.table.chosen !== undefined && ui.chosenNote} {detail.table.note}
+                  </p>
+                )}
+              </Fragment>
+            )}
+
+            {detail.list && (
+              <Fragment>
+                <h3>{detail.list.title}</h3>
+                <ul class="pf-list">
+                  {detail.list.items.map((item: string) => <li>{item}</li>)}
+                </ul>
+              </Fragment>
+            )}
+
+            {detail.decision && (
+              <Fragment>
+                <h3>{ui.decision}</h3>
+                <p>{detail.decision}</p>
+              </Fragment>
+            )}
+
+            {detail.learned && (
+              <Fragment>
+                <h3>{ui.learned}</h3>
+                <ul class="pf-list">
+                  {detail.learned.map((item: string) => <li>{item}</li>)}
+                </ul>
+              </Fragment>
+            )}
+
+            <h3>{ui.tech}</h3>
+            <ul class="pf-tech">
+              {detail.tech.map((name: string) => <li>{name}</li>)}
+            </ul>
+          </div>
+
+          <div class="pf-actions">
+            {detail.links.map((link: { kind: string; label: string; href: string }) => (
+              <a class:list={["pf-action", `pf-action--${link.kind}`]} href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label} <span aria-hidden="true">&#8599;</span>
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .pf {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92svh;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: #f3e6c4;
+    background: transparent;
+    font-family: var(--font-body);
+  }
+
+  .pf::backdrop {
+    background: rgb(5 5 5 / 68%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  /* Cut corners with a gold rim, as on the Hero's cards. Only the top left
+     corner while it sits on the bottom edge. */
+  .pf-box {
+    --c: 1.4rem;
+    --t: 1.5px;
+    --k: calc(var(--t) * 0.4142);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: 92svh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1b160d, #0c0a05);
+    clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%, 0 var(--c));
+  }
+
+  .pf-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(135deg, #efd683 8%, #b08a32 30%, #c19b3d 48%, #efd683 72%, #b08a32);
+    clip-path: polygon(
+      evenodd,
+      var(--c) 0,
+      calc(100% - var(--c)) 0,
+      100% var(--c),
+      100% 100%,
+      0 100%,
+      0 var(--c),
+      var(--c) 0,
+      calc(var(--c) + var(--k)) var(--t),
+      var(--t) calc(var(--c) + var(--k)),
+      var(--t) calc(100% - var(--t)),
+      calc(100% - var(--t)) calc(100% - var(--t)),
+      calc(100% - var(--t)) calc(var(--c) + var(--k)),
+      calc(100% - var(--c) - var(--k)) var(--t),
+      calc(var(--c) + var(--k)) var(--t)
+    );
+  }
+
+  /* Its own row, so the buttons never cover what is being read. */
+  .pf-tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid rgb(224 197 139 / 22%);
+  }
+
+  .pf-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #f3e6c4;
+    background: rgb(12 10 5 / 82%);
+    border: 1px solid rgb(224 197 139 / 55%);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .pf-close {
+    padding: 0;
+  }
+
+  .pf-tool:focus-visible,
+  .pf-action:focus-visible {
+    outline: 2px solid #fff3c4;
+    outline-offset: 2px;
+  }
+
+  .pf-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(193 155 61 / 60%) transparent;
+    overscroll-behavior: contain;
+  }
+
+  .pf-sheet[hidden] {
+    display: none;
+  }
+
+  .pf-art {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    box-sizing: border-box;
+    height: clamp(7rem, 20svh, 11rem);
+    padding: 0.9rem 1rem 0.6rem;
+    color: #efd683;
+    background: radial-gradient(80% 110% at 50% 0%, var(--pf-tint), transparent 90%);
+  }
+
+  .pf-art :global(svg) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .pf-body {
+    padding: 0.5rem 1.25rem 1.5rem;
+  }
+
+  .pf-kicker {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #c9a443;
+  }
+
+  .pf-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #fbf2d8;
+  }
+
+  .pf-title:focus {
+    outline: none;
+  }
+
+  .pf-body p,
+  .pf-list {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgb(248 240 220 / 86%);
+  }
+
+  .pf-body h3 {
+    margin: 1.6rem 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #efd683;
+  }
+
+  .pf-figures {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    margin: 1.2rem 0 0;
+  }
+
+  /* The label is read first, the figure is shown first. */
+  .pf-figures > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.2rem;
+    padding: 0.7rem 0.6rem;
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(224 197 139 / 32%);
+  }
+
+  .pf-figures dt {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: rgb(243 230 196 / 75%);
+    /* Long words ("actualizaciones") break instead of leaving their box. */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .pf-figures dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 5.4vw, 1.9rem);
+    font-weight: 700;
+    color: #efd683;
+  }
+
+  .pf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .pf-table th,
+  .pf-table td {
+    padding: 0.5rem 0.3rem;
+    text-align: right;
+    vertical-align: top;
+    border-bottom: 1px solid rgb(224 197 139 / 18%);
+  }
+
+  .pf-table th:first-child {
+    padding-inline-start: 0.5rem;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  .pf-table thead th {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(243 230 196 / 65%);
+  }
+
+  .pf-table td {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .pf-table--text th,
+  .pf-table--text td {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .pf-table--text td {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+  }
+
+  .pf-table tr.is-chosen {
+    background: rgb(239 214 131 / 16%);
+  }
+
+  .pf-table tr.is-chosen th {
+    font-weight: 700;
+    color: #efd683;
+    box-shadow: inset 3px 0 0 #efd683;
+  }
+
+  .pf-table tr.is-chosen td {
+    color: #fbf2d8;
+    font-weight: 700;
+  }
+
+  .pf-body .pf-note {
+    margin-top: 0.5rem;
+    font-size: 0.74rem;
+    color: rgb(243 230 196 / 65%);
+  }
+
+  .pf-list {
+    padding-inline-start: 1.1rem;
+  }
+
+  .pf-list li + li {
+    margin-top: 0.3rem;
+  }
+
+  .pf-list li::marker {
+    color: #c9a443;
+  }
+
+  .pf-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pf-tech li {
+    padding: 0.3rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    border: 1px solid rgb(224 197 139 / 40%);
+    border-radius: 999px;
+  }
+
+  /* The links stay at hand while the sheet is read. */
+  .pf-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.8rem 1.25rem max(0.8rem, env(safe-area-inset-bottom));
+    background: rgb(12 10 5 / 94%);
+    border-top: 1px solid rgb(224 197 139 / 30%);
+  }
+
+  .pf-action {
+    flex: 1 1 9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.9rem;
+    padding: 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #f3e6c4;
+    border: 1px solid rgb(224 197 139 / 60%);
+  }
+
+  .pf-action--github {
+    color: #211b0e;
+    background: linear-gradient(180deg, #fbeba0, #e2c156 30%, #b08a32 55%, #f3da8a);
+    border-color: transparent;
+  }
+
+  .pf-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The narrowest phones: the figure boxes have about 85px each. */
+  @media (max-width: 359px) {
+    .pf-body {
+      padding-inline: 0.85rem;
+    }
+
+    .pf-figures {
+      gap: 0.35rem;
+    }
+
+    .pf-figures > div {
+      padding: 0.6rem 0.35rem;
+    }
+
+    .pf-figures dt {
+      font-size: 0.64rem;
+    }
+
+    .pf-figures dd {
+      font-size: 1.02rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .pf {
+      width: min(46rem, calc(100% - 4rem));
+      max-height: 86svh;
+      margin: auto;
+    }
+
+    .pf-box {
+      max-height: 86svh;
+      clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+    }
+
+    .pf-box::before {
+      clip-path: polygon(
+        evenodd,
+        var(--c) 0,
+        100% 0,
+        100% calc(100% - var(--c)),
+        calc(100% - var(--c)) 100%,
+        0 100%,
+        0 var(--c),
+        var(--c) 0,
+        calc(var(--c) + var(--k)) var(--t),
+        var(--t) calc(var(--c) + var(--k)),
+        var(--t) calc(100% - var(--t)),
+        calc(100% - var(--c) - var(--k)) calc(100% - var(--t)),
+        calc(100% - var(--t)) calc(100% - var(--c) - var(--k)),
+        calc(100% - var(--t)) var(--t),
+        calc(var(--c) + var(--k)) var(--t)
+      );
+    }
+
+    .pf-body {
+      padding-inline: 2rem;
+    }
+
+    .pf-actions {
+      padding-inline: 2rem;
+    }
+  }
+
+  :global(html:not([data-motion="off"])) .pf[open] {
+    animation: pf-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes pf-in {
+    from {
+      opacity: 0;
+      transform: translateY(3rem);
+    }
+  }
+
+  :global(html.pf-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById("pf") as HTMLDialogElement | null;
+
+  if (dialog) {
+    const PREFIX = "#project-";
+    const scroller = dialog.querySelector<HTMLElement>(".pf-scroll")!;
+    const share = dialog.querySelector<HTMLButtonElement>(".pf-share")!;
+    const shareLabel = share.querySelector("span")!;
+    const shareText = shareLabel.textContent ?? "";
+    const sheets = new Map(
+      Array.from(dialog.querySelectorAll<HTMLElement>("[data-sheet]"), (el) => [el.dataset.sheet!, el])
+    );
+
+    const slugInUrl = () => {
+      const { hash } = window.location;
+      const slug = hash.startsWith(PREFIX) ? hash.slice(PREFIX.length) : "";
+      return sheets.has(slug) ? slug : "";
+    };
+
+    function show(slug: string) {
+      sheets.forEach((sheet, key) => (sheet.hidden = key !== slug));
+      dialog!.setAttribute("aria-labelledby", `pf-title-${slug}`);
+      shareLabel.textContent = shareText;
+      if (!dialog!.open) {
+        document.documentElement.classList.add("pf-open");
+        dialog!.showModal();
+      }
+      scroller.scrollTop = 0;
+      sheets.get(slug)!.querySelector<HTMLElement>(".pf-title")!.focus({ preventScroll: true });
+    }
+
+    function hide() {
+      if (dialog!.open) dialog!.close();
+      document.documentElement.classList.remove("pf-open");
+    }
+
+    // Closing also takes the sheet out of the address: by going back if it was
+    // opened from a card here, in place if the visitor arrived on its link.
+    function leave() {
+      if (window.history.state?.project) window.history.back();
+      else {
+        window.history.replaceState(null, "", "#projects");
+        hide();
+        // The page may still be further up: leave them among the projects.
+        document.getElementById("projects")?.scrollIntoView({ behavior: "instant" });
+      }
+    }
+
+    document.addEventListener("click", (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLElement>("[data-project-open]");
+      if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const slug = link.dataset.projectOpen ?? "";
+      if (!sheets.has(slug)) return;
+      event.preventDefault();
+      window.history.pushState({ project: slug }, "", PREFIX + slug);
+      show(slug);
+    });
+
+    const sync = () => {
+      const slug = slugInUrl();
+      if (slug) show(slug);
+      else hide();
+    };
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+
+    dialog.querySelector(".pf-close")!.addEventListener("click", leave);
+    // A click outside the box lands on the dialog itself.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) leave();
+    });
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      leave();
+    });
+    // The browser can close it on its own (a second Esc, Android's back).
+    dialog.addEventListener("close", () => {
+      document.documentElement.classList.remove("pf-open");
+      if (slugInUrl()) leave();
+    });
+
+    share.addEventListener("click", async () => {
+      const url = window.location.href;
+      const title = dialog.querySelector(".pf-sheet:not([hidden]) .pf-title")?.textContent ?? document.title;
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+        try {
+          await navigator.share({ title, url });
+        } catch {
+          // the visitor closed the share panel
+        }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        shareLabel.textContent = share.dataset.copied ?? "";
+        window.setTimeout(() => (shareLabel.textContent = shareText), 2200);
+      } catch {
+        // no clipboard: the address bar still has the link
+      }
+    });
+
+    // Arriving on a shared link.
+    if (slugInUrl()) show(slugInUrl());
+  }
+</script>
