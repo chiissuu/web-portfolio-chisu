@@ -14,6 +14,8 @@ interface Props {
   tags: readonly string[];
   eyebrow?: string;
   href?: string;
+  /** With it the card opens the project's sheet (ProjectSheets.astro). */
+  sheet?: string;
   /** Illustration motif (see ProjectArt). */
   art?: string;
   /** A headline figure shown big over the illustration. */
@@ -22,7 +24,7 @@ interface Props {
   live?: boolean;
 }
 
-const { number, title, text, tags, eyebrow, href, art, metric, live = false } = Astro.props as Props;
+const { number, title, text, tags, eyebrow, href, sheet, art, metric, live = false } = Astro.props as Props;
 
 // Placeholder artwork: a different tint per card so the rail reads as a
 // sequence while it is being tested.
@@ -75,13 +77,13 @@ const external = href ? /^https?:/.test(href) : false;
     )}
     <h3 class="pj-title">
       {href ? (
-        <a class="pj-link" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{title}</a>
+        <a class="pj-link" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} data-project-open={sheet} aria-haspopup={sheet ? "dialog" : undefined}>{title}</a>
       ) : title}
     </h3>
     <p class="pj-text">{text}</p>
   </div>
 
-  <span class="pj-arrow" aria-hidden="true">&#8599;</span>
+  <span class="pj-arrow" aria-hidden="true">{sheet ? "+" : "\u2197"}</span>
 </article>
 
 <style>
@@ -338,6 +340,85 @@ const external = href ? /^https?:/.test(href) : false;
   @media (max-width: 899px) {
     .pj-card {
       flex-basis: min(78vw, 20rem);
+    }
+  }
+
+  /* Below 1440px the cards get narrow and the text tall: the drawing takes the
+     room left between the pills and the text instead of a fixed slot, so they
+     never overlap, and the card grows if even that is not enough. */
+  @media (max-width: 1439.98px) {
+    /* `clip` instead of `hidden`: a box with an aspect ratio can then grow
+       past it when its content needs the room. */
+    .pj-card {
+      container-type: inline-size;
+      align-self: stretch;
+      overflow: clip;
+    }
+
+    .pj-top {
+      order: 0;
+    }
+
+    .pj-art {
+      position: relative;
+      inset: auto;
+      order: 1;
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      height: auto;
+      min-height: 6rem;
+      margin: 0.6rem 8%;
+    }
+
+    .pj-art:has(.pj-metric) {
+      min-height: 8rem;
+    }
+
+    .pj-art :global(.pj-art-svg) {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+    }
+
+    .pj-metric {
+      position: static;
+      margin-top: 0.2rem;
+    }
+
+    .pj-body {
+      order: 2;
+    }
+  }
+
+  /* Smallest cards (narrow phones, small landscape tablets). */
+  @container (max-width: 290px) {
+    .pj-num,
+    .pj-tags li {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.64rem;
+    }
+
+    .pj-eyebrow {
+      font-size: 0.62rem;
+    }
+
+    .pj-title {
+      font-size: 1.05rem;
+    }
+
+    .pj-text {
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .pj-metric strong {
+      font-size: 1.6rem;
+    }
+
+    .pj-metric span {
+      margin-top: 0.15rem;
+      font-size: 0.56rem;
     }
   }
 

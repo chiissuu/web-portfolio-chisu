@@ -58,6 +58,7 @@ const [left, right] = t.projects.items.filter((project) => project.art);
       text={project.description}
       tags={project.tags}
       href={project.href}
+      sheet={project.slug}
       art={project.art}
       metric={project.metric}
       live={!!project.status}

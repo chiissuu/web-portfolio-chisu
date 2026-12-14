@@ -5,7 +5,7 @@
 // answers, a line to ask something that is not there, and the last words of the
 // page with a round "back to top" button. The boundary from Contacto is the
 // sunrise (FaqBridge).
-import { ArrowUp } from "lucide-astro";
+import { ArrowUp, Crosshair } from "lucide-astro";
 import type { FaqSectionContent } from "../lib/content-types";
 import SectionHeadingCard from "./SectionHeadingCard.astro";
 import SectionBackdrop from "./SectionBackdrop.astro";
@@ -39,8 +39,13 @@ const { faq, closing } = t;
             <div class="fq-body-inner">
               <p>{item.a}</p>
               {item.link && (
-                <a class="fq-link" href={item.link.href}>
-                  {item.link.label}<span aria-hidden="true"> &#8594;</span>
+                <a
+                  class="fq-link"
+                  href={item.link.href}
+                  target={/^https?:/.test(item.link.href) ? "_blank" : undefined}
+                  rel={/^https?:/.test(item.link.href) ? "noopener noreferrer" : undefined}
+                >
+                  {item.link.label}<span aria-hidden="true">{/^https?:/.test(item.link.href) ? " \u2197" : " \u2192"}</span>
                 </a>
               )}
             </div>
@@ -60,6 +65,10 @@ const { faq, closing } = t;
       <a class="fq-top" href="#home" aria-label={closing.topLabel}>
         <ArrowUp size={20} aria-hidden="true" />
       </a>
+      <button type="button" class="fq-aim" data-aim-open aria-label={t.aim.launch}>
+        <Crosshair size={15} aria-hidden="true" />
+        {t.aim.title}
+      </button>
     </footer>
   </div>
 </section>
@@ -290,6 +299,41 @@ const { faq, closing } = t;
       inset 0 -1px 2px rgb(0 0 0 / 22%),
       0 3px 8px rgb(96 72 24 / 35%);
     transition: transform 0.25s ease, filter 0.25s ease;
+  }
+
+  /* Discreet way into the mini-game (AimTrainer.astro). */
+  .fq-aim {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+    padding: 0 0.8rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--theme-text-muted);
+    cursor: pointer;
+  }
+
+  .fq-aim:hover {
+    color: var(--theme-text);
+  }
+
+  .fq-aim:focus-visible {
+    outline: 2px solid #7a5a12;
+    outline-offset: 2px;
+  }
+
+  /* Phones and tablets: the bar is fixed at the bottom, so the footer ends
+     above it. */
+  @media (max-width: 899px) {
+    .fq-end {
+      padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    }
   }
 
   .fq-top:hover {

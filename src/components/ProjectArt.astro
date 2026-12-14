@@ -36,6 +36,40 @@ const satellites = Array.from({ length: 6 }, (_, i) => {
   focusable="false"
   aria-hidden="true"
 >
+  {kind === "spam" && (
+    <g transform="translate(0 -14)">
+      {/* A stream of messages through a filter: the clean one passes, the junk one is set aside. */}
+      {[0, 1].map((i) => (
+        <g transform={`translate(8 ${24 + i * 52})`}>
+          <rect width="48" height="32" rx="4" />
+          <path d="M2 3l22 17L46 3" stroke-opacity="0.7" />
+        </g>
+      ))}
+      <path d="M62 40l24 16M62 92l24-16" stroke-dasharray="3 4" />
+      <path d="M90 36h34l-12 24v34l-10-8V60z" fill="currentColor" fill-opacity="0.3" />
+      <path d="M128 52c14 0 14-22 30-22M151 24l7 6-7 6" />
+      <circle cx="178" cy="30" r="13" />
+      <path d="M172 30l4 4 8-8" />
+      <path d="M128 78c14 0 14 22 30 22M151 94l7 6-7 6" stroke-opacity="0.5" />
+      <circle cx="178" cy="100" r="13" stroke-opacity="0.5" />
+      <path d="M173 95l10 10m0-10l-10 10" stroke-opacity="0.6" />
+    </g>
+  )}
+  {kind === "lyrics" && (
+    <>
+      {/* A note, the words it sings and the genres they point to. */}
+      <circle cx="22" cy="94" r="10" fill="currentColor" fill-opacity="0.45" />
+      <circle cx="54" cy="84" r="10" fill="currentColor" fill-opacity="0.45" />
+      <path d="M32 94V34l32-10v60M32 46l32-10" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path d={`M82 ${34 + i * 16}h${[36, 26, 40, 22, 32][i]}`} stroke-opacity="0.65" />
+      ))}
+      <path d="M128 66h14M137 60l6 6-6 6" />
+      {[0, 1, 2].map((i) => (
+        <rect x="152" y={30 + i * 28} width="40" height="16" rx="8" fill={i === 1 ? "currentColor" : "none"} fill-opacity="0.45" stroke-opacity={i === 1 ? 1 : 0.6} />
+      ))}
+    </>
+  )}
   {kind === "network" && (
     <>
       <g stroke-opacity="0.35" stroke-width="1">

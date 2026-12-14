@@ -97,6 +97,28 @@ export interface HeroContent {
   personalNote: string;
   /** Short summary of the About section, shown instead of `personalNote` on phones. */
   personalNoteShort: string;
+  /** Touch screens: says that pressing and holding moves the background. */
+  holdHint: string;
+}
+
+/** `AimTrainer.astro`, the mini-game opened from the menu and the footer. */
+export interface AimContent {
+  launch: string;
+  title: string;
+  close: string;
+  intro: string;
+  start: string;
+  again: string;
+  time: string;
+  hits: string;
+  misses: string;
+  accuracy: string;
+  board: string;
+  target: string;
+  empty: string;
+  result: string;
+  record: string;
+  best: string;
 }
 
 /** `HeroExperience.astro`'s full `Props.t` shape — the wordmark/nav/portrait/
@@ -108,6 +130,7 @@ export interface HeroExperienceContent {
   nav: HeroNavigationContent;
   hero: HeroContent;
   contact: Pick<ContactContent, "links">;
+  aim: Pick<AimContent, "launch">;
 }
 
 /** `SimpleNav.astro` (used on the `/servicios` and `/tools` sub-pages) only
@@ -177,6 +200,8 @@ export interface ProjectItem {
   description: string;
   /** Illustration motif of the card (see ProjectArt.astro). */
   art?: string;
+  /** Key of its sheet in src/content/project-details.js and of its address. */
+  slug?: string;
   /** A headline figure shown big on the card. */
   metric?: { value: string; label: string };
   /** Short state shown after the category ("In progress"); empty when there is none to show. */
@@ -479,6 +504,7 @@ export interface FaqContent {
 }
 
 export interface FaqSectionContent {
+  aim: Pick<AimContent, "title" | "launch">;
   faq: FaqContent;
   /** The last words of the page, under the questions. */
   closing: ClosingContent;
@@ -602,6 +628,7 @@ export interface NotFoundContent {
 }
 
 export interface SiteContent {
+  aim: AimContent;
   seo: SeoContent;
   nav: NavigationContent;
   hero: HeroContent;
