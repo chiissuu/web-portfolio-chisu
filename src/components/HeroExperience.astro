@@ -5,7 +5,7 @@ import RollLink from "./RollLink.astro";
 // `stroke="currentColor"` by default, which is why the icons never set an
 // explicit color: they inherit whatever the parent `<a>` sets (light/dark/
 // active box text color — see `.hx-compact-vertical-nav a` below).
-import { House, UserRound, Mail, FolderKanban, BriefcaseBusiness, Wrench, CircleHelp, Sparkles } from "lucide-astro";
+import { House, UserRound, Mail, FolderKanban, BriefcaseBusiness, Wrench, CircleHelp, Sparkles, Crosshair } from "lucide-astro";
 import type { HeroExperienceContent } from "../lib/content-types";
 import type { Locale } from "../lib/i18n";
 
@@ -204,6 +204,10 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
             <a class="hx-btn hx-metal-button" href="#about"><span class="hx-metal-content">{t.hero.secondaryCta}</span></a>
           </div>
         </div>
+
+        <!-- Touch screens only: says that pressing and holding moves the
+             background (shown by the script once the effect is ready). -->
+        <p class="hx-hold-hint" id="hx-hold-hint" aria-hidden="true">{t.hero.holdHint}</p>
       </div>
     </div>
 
@@ -419,6 +423,9 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         <span class="hx-compact-mark-registered" aria-hidden="true">&reg;</span>
       </a>
       <p class="hx-compact-tagline">{t.hero.tagline}</p>
+      <button type="button" class="hx-aim-key" data-aim-open aria-label={t.aim.launch} title={t.aim.launch}>
+        <Crosshair size={20} aria-hidden="true" />
+      </button>
     </article>
 
     <article class="hx-sidebar-article hx-glass hx-drawer-card" data-theme="dark">
@@ -2598,13 +2605,12 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
 
     .hx-wordmark {
-      /* Clears the round menu button (its bottom edge is ~64px). */
-      top: 4rem;
+      top: 1.5rem;
     }
 
     /* Figures: two cards, one per side, the right one lower. */
     .hx-metrics {
-      top: calc(4rem + var(--hx-wordmark-height) + 0.75rem);
+      top: calc(1.5rem + var(--hx-wordmark-height) + 0.75rem);
       left: var(--hx-gutter);
       right: var(--hx-gutter);
       width: auto;
@@ -2688,7 +2694,8 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       align-items: center;
       gap: 1rem;
       box-sizing: border-box;
-      padding: 0 var(--hx-gutter) 2.25rem;
+      /* Room for the bar and, above it, the press-and-hold hint. */
+      padding: 0 var(--hx-gutter) calc(5.1rem + env(safe-area-inset-bottom, 0px));
     }
 
     .hx-title-block {
@@ -2840,7 +2847,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
      margin from the figure cards. */
   @media (max-width: 640px) and (max-height: 680px) {
     .hx-foreground {
-      padding-bottom: 1.4rem;
+      padding-bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px));
     }
   }
 
@@ -2887,12 +2894,12 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
      cards and the pills shrinks. */
   @media (max-width: 359px) and (max-height: 680px) {
     .hx-foreground {
-      padding-bottom: 3rem;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
     }
   }
 
-  /* Phone header row: fixed at the top like the round menu button (z-index
-     110), to the left of it. The language switch and the animations pill are
+  /* Phone and tablet bar: fixed at the bottom (within thumb reach) like the
+     round menu button (z-index 110), to the left of it. The language switch and the animations pill are
      always there; the small mark appears once the Hero has been left behind
      (script: .is-past-hero), because inside the Hero it would sit right over the
      big wordmark and look duplicated. The animations pill is shortened to
@@ -2913,7 +2920,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
        others slide over. */
     .hx-topbar {
       position: fixed;
-      top: 20px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       left: 1.25rem;
       right: 1rem;
       z-index: 110;
@@ -2963,6 +2970,14 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     /* The menu covers it while it is open (the drawer has its own copy). */
     :global(html.hx-mobile-nav-open) .hx-topbar {
       visibility: hidden;
+    }
+
+    /* The mark sets its own visibility once past the Hero, which would beat
+       the hidden row: hide it too (menu open, or a field being filled in). */
+    :global(html.hx-mobile-nav-open) .hx-top-mark,
+    :global(html:has(input:not([type="radio"]):focus)) .hx-top-mark,
+    :global(html:has(textarea:focus)) .hx-top-mark {
+      visibility: hidden !important;
     }
 
     /* The mark is a glass pill like the two controls, so it reads over any
@@ -3130,10 +3145,11 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
   @media (max-width: 899px) {
     .hx-mobile-toggle {
       gap: 3.5px;
-      /* Flush with the pills' top edge (20px); the face is 36px and the bronze
-         edge under it adds 4px, so key and pills are 40px tall and end on the
-         same line. */
-      top: 20px;
+      /* The face is 36px and the bronze edge under it adds 4px, so key and
+         pills are 40px tall: 4px above the pills' bottom edge (12px), both end
+         on the same lines. */
+      top: auto;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       width: 36px;
       height: 36px;
       border: 2.5px solid transparent;
@@ -3176,7 +3192,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
   }
 
-  /* Confirmation after switching the animations, under the round menu button. */
+  /* Confirmation after switching the animations, above the bar. */
   .hx-motion-toast {
     display: none;
   }
@@ -3184,7 +3200,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
   @media (max-width: 899px) {
     .hx-motion-toast {
       position: fixed;
-      top: calc(20px + 40px + 0.8rem);
+      bottom: calc(12px + 40px + 0.8rem + env(safe-area-inset-bottom, 0px));
       right: 1rem;
       z-index: 110;
       display: block;
@@ -3210,7 +3226,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
 
     :global(html:not([data-motion="off"])) .hx-motion-toast {
-      transform: translateY(-6px);
+      transform: translateY(6px);
       transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
     }
 
@@ -3250,11 +3266,11 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
 
     .hx-wordmark {
-      top: 5rem;
+      top: 2.25rem;
     }
 
     .hx-metrics {
-      top: calc(5rem + var(--hx-wordmark-height) + 1rem);
+      top: calc(2.25rem + var(--hx-wordmark-height) + 1rem);
     }
 
     .hx-metric-card,
@@ -3277,7 +3293,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
     .hx-foreground {
       gap: 1.4rem;
-      padding-bottom: 3.25rem;
+      padding-bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px));
     }
 
     .hx-title-block {
@@ -3301,7 +3317,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
     /* Top row: 48px tall, wider margins. */
     .hx-topbar {
-      top: 22px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       left: 2rem;
       right: 2rem;
       height: 48px;
@@ -3337,7 +3353,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
 
     .hx-mobile-toggle {
-      top: 22px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
       right: 2rem;
       width: 44px;
       height: 44px;
@@ -3358,7 +3374,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
 
     .hx-motion-toast {
-      top: calc(22px + 48px + 0.8rem);
+      bottom: calc(18px + 48px + 0.8rem + env(safe-area-inset-bottom, 0px));
       right: 2rem;
     }
   }
@@ -3373,7 +3389,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     }
 
     .hx-metrics {
-      top: calc(5rem + var(--hx-wordmark-height) + 0.75rem);
+      top: calc(2.25rem + var(--hx-wordmark-height) + 0.75rem);
     }
 
     .hx-metric-card,
@@ -3396,7 +3412,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
     .hx-foreground {
       gap: 1rem;
-      padding-bottom: 2rem;
+      padding-bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
     }
 
     .hx-title-block {
@@ -3742,6 +3758,176 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       calc(var(--c) + var(--k)) var(--t)
     );
   }
+
+  /* --- Bottom bar (14 Dec 2026): the open menu ------------------------------
+     Its last row repeats the closed bar: language, animations and the same
+     round key (now a close button) in the same place. */
+  @media (max-width: 899px) {
+    .hx-drawer .hx-drawer-tools {
+      order: 1;
+      margin-top: auto;
+      margin-inline-end: 3.25rem;
+      min-height: 2.5rem;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .hx-drawer .hx-drawer-tools::before,
+    .hx-drawer .hx-drawer-tools::after {
+      display: none;
+    }
+
+    /* One row, as tall as the key next to it. */
+    .hx-drawer .hx-drawer-tools {
+      flex-wrap: nowrap;
+      gap: 0.4rem;
+    }
+
+    .hx-drawer-tools .hx-lang-mobile,
+    .hx-drawer-tools .hx-motion-mobile {
+      box-sizing: border-box;
+      height: 2.5rem;
+      align-items: center;
+      padding-block: 0;
+      padding-inline: 0.6rem;
+      font-size: 0.66rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .hx-drawer {
+      padding-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* The key no longer sits over the brand card; its corner holds the
+       mini-game button instead. */
+    .hx-drawer .hx-drawer-brand {
+      position: relative;
+      padding-inline-end: 3.75rem;
+    }
+
+    /* The bar steps aside while a field is being filled in, so it does not sit
+       on top of the form when the keyboard is up. */
+    :global(html:has(input:not([type="radio"]):focus)) .hx-topbar,
+    :global(html:has(input:not([type="radio"]):focus)) .hx-mobile-toggle,
+    :global(html:has(textarea:focus)) .hx-topbar,
+    :global(html:has(textarea:focus)) .hx-mobile-toggle {
+      visibility: hidden;
+    }
+  }
+
+  /* The narrowest phones: the word goes (the button keeps its name for
+     screen readers); "yes/no" and the switch stay. */
+  @media (max-width: 359px) {
+    .hx-drawer-tools .hx-motion-mobile .hx-motion-label {
+      display: none;
+    }
+  }
+
+  /* Tablets: the key is bigger and further from the edge. */
+  @media (min-width: 641px) and (max-width: 899px) {
+    .hx-drawer {
+      padding-block-end: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hx-drawer .hx-drawer-tools {
+      margin-inline-end: 4.75rem;
+    }
+  }
+
+  .hx-aim-key {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: #efd683;
+    background: rgb(14 12 8 / 70%);
+    border: 1px solid rgb(224 197 139 / 55%);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .hx-aim-key:focus-visible {
+    outline: 2px solid #efd683;
+    outline-offset: 3px;
+  }
+
+  /* --- Press and hold (touch screens) --------------------------------------- */
+  @media (hover: none) and (pointer: coarse) {
+    /* A long press must move the background, not select text or open the
+       picture's menu. */
+    .hx-pin {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+
+  .hx-hold-hint {
+    display: none;
+  }
+
+  .hx-hold-hint:global(.is-shown) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 4;
+    display: block;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #efd683;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 80%);
+    pointer-events: none;
+  }
+
+  .hx-hold-hint:global(.is-shown)::before {
+    content: "";
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-inline-end: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+    animation: hx-hold-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes hx-hold-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .hx-hold-hint:global(.is-shown) {
+      bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 899px) {
+    .hx-hold-hint:global(.is-shown) {
+      bottom: calc(4.7rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
 </style>
 
 <script>
@@ -3780,7 +3966,8 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     } catch {
       return;
     }
-    const target = id ? document.getElementById(id) : null;
+    // A project's own link (#project-...) opens its sheet over Projects.
+    const target = id ? document.getElementById(id.startsWith("project-") ? "projects" : id) : null;
     if (!target) return;
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
     hashJumped = true;
@@ -4993,7 +5180,38 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     const pinFadeEl = document.getElementById("hx-pin-fade");
     if (pinFadeEl) {
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const fluid = createHeroFluid(pinFadeEl, `${base}/assets/images/hero-background-gold-alternative.webp`);
+      // On touch screens the same effect is driven by pressing and holding
+      // the Hero; a short hint says so until it has been tried once.
+      const HOLD_HINT_KEY = "chiissuu:hold-hint";
+      const hint = document.getElementById("hx-hold-hint");
+      const hideHint = () => hint?.classList.remove("is-shown");
+      const holdArea = document.getElementById("hx-pin");
+      const fluid = createHeroFluid(pinFadeEl, `${base}/assets/images/hero-background-gold-alternative.webp`, {
+        // Upright phones and tablets show their own background (see the CSS).
+        tallImageUrl: `${base}/assets/images/hero-background-gold-mobile.webp`,
+        tallQuery: "(max-width: 899px) and (orientation: portrait)",
+        holdArea,
+        onHoldReady() {
+          let used = false;
+          try {
+            used = localStorage.getItem(HOLD_HINT_KEY) === "done";
+          } catch {
+            // storage blocked: the hint simply shows again next time
+          }
+          if (used || window.scrollY > 40) return;
+          hint?.classList.add("is-shown");
+          window.addEventListener("scroll", hideHint, { once: true, passive: true });
+          window.setTimeout(hideHint, 9000);
+        },
+        onHold() {
+          hideHint();
+          try {
+            localStorage.setItem(HOLD_HINT_KEY, "done");
+          } catch {
+            // nothing else depends on it
+          }
+        },
+      });
       document.addEventListener("astro:before-swap", () => fluid?.destroy());
     }
   }

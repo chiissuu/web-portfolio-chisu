@@ -13,12 +13,32 @@
 // equation, so every movement sends out rings. The render pass bends the image
 // along the slope of that field (refraction) and lights it from one side.
 //
-// Only runs for a fine pointer with hover and without reduced motion; the
-// loop stops by itself a few seconds after the pointer rests.
+// A mouse drives it by moving. On touch screens it is driven by pressing and
+// holding (then dragging), so a normal swipe still scrolls the page. It does
+// not run with reduced motion; the loop stops by itself a few seconds after
+// the last movement.
 
 export interface HeroFluid {
   destroy(): void;
 }
+
+export interface HeroFluidOptions {
+  /** Background used instead of the main one while `tallQuery` matches. */
+  tallImageUrl: string;
+  tallQuery: string;
+  /** Element that listens for the press-and-hold on touch screens. */
+  holdArea: HTMLElement | null;
+  /** Touch screens only: the effect is ready to be tried. */
+  onHoldReady(): void;
+  /** A press was held long enough and the background is now following it. */
+  onHold(): void;
+}
+
+// Press-and-hold: how long, how far the finger may wander meanwhile (more
+// than that is a swipe) and how often a still finger drops a new ripple.
+const HOLD_MS = 240;
+const HOLD_SLOP = 10;
+const DRIP_MS = 160;
 
 const VERT = `#version 300 es
 in vec2 aPos;
@@ -82,6 +102,8 @@ uniform sampler2D uSim;
 uniform sampler2D uImg;
 uniform vec2 uCover;
 uniform vec2 uTexel;
+// 1 with a mouse; stronger on touch, where the screen is small.
+uniform float uBoost;
 void main() {
   vec4 s = texture(uSim, vUv);
   vec2 v = s.xy;
@@ -98,7 +120,7 @@ void main() {
     return;
   }
   // Refraction through the water plus the old smear.
-  vec2 uv = (vUv - 0.5) * uCover + 0.5 - v * 0.05 - g * 0.28 * uCover;
+  vec2 uv = (vUv - 0.5) * uCover + 0.5 - (v * 0.05 + g * 0.28 * uCover) * uBoost;
   float r = 0.01 * m;
   vec3 c = texture(uImg, uv).rgb;
   for (int i = 0; i < 8; i++) {
@@ -109,7 +131,7 @@ void main() {
   c /= (m > 0.0 ? 9.0 : 1.0);
   // Light from the upper left: slopes facing it shine, the others darken.
   float lit = dot(g, normalize(vec2(-0.55, 0.83)));
-  c += vec3(1.0, 0.9, 0.62) * max(lit, 0.0) * 2.4;
+  c += vec3(1.0, 0.9, 0.62) * max(lit, 0.0) * 2.4 * uBoost;
   c *= 1.0 - min(max(-lit, 0.0) * 4.0, 0.25);
   c = clamp(c, 0.0, 1.0);
   float alpha = max(smoothstep(0.0, 0.3, m), wave);
@@ -168,11 +190,14 @@ function makeTarget(gl: WebGL2RenderingContext, w: number, h: number): Target | 
   return ok ? { tex, fbo } : null;
 }
 
-export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroFluid | null {
+export function createHeroFluid(container: HTMLElement, imageUrl: string, options: HeroFluidOptions): HeroFluid | null {
   if (typeof window === "undefined") return null;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!finePointer.matches || reducedMotion.matches) return null;
+  if (reducedMotion.matches) return null;
+  const holdArea = finePointer.matches ? null : options.holdArea;
+  if (!finePointer.matches && !holdArea) return null;
+  const tall = window.matchMedia(options.tallQuery);
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -215,6 +240,7 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
     img: gl.getUniformLocation(renderProgram, "uImg"),
     cover: gl.getUniformLocation(renderProgram, "uCover"),
     texel: gl.getUniformLocation(renderProgram, "uTexel"),
+    boost: gl.getUniformLocation(renderProgram, "uBoost"),
   };
 
   let destroyed = false;
@@ -297,7 +323,7 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
     if (pending.has) {
       gl.uniform2f(simU.point, pending.x, pending.y);
       gl.uniform2f(simU.vel, pending.vx, pending.vy);
-      gl.uniform1f(simU.radius, (0.0035 + Math.min(Math.hypot(pending.vx, pending.vy), 1) * 0.004) * 0.7);
+      gl.uniform1f(simU.radius, (0.0035 + Math.min(Math.hypot(pending.vx, pending.vy), 1) * 0.004) * (holdArea ? 1.8 : 0.7));
       pending.has = false;
       pending.vx = 0;
       pending.vy = 0;
@@ -325,6 +351,7 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
     gl.uniform1i(renderU.img, 1);
     gl.uniform2f(renderU.cover, sx, sy);
     gl.uniform2f(renderU.texel, 1 / simW, 1 / simH);
+    gl.uniform1f(renderU.boost, holdArea ? 2 : 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     if (now < activeUntil) {
@@ -342,17 +369,34 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
     rafId = requestAnimationFrame(frame);
   }
 
-  function onPointerMove(event: PointerEvent) {
+  // Adds a push in the sim's coordinates for the next frame.
+  function disturb(x: number, y: number, vx: number, vy: number) {
+    pending.vx += vx;
+    pending.vy += vy;
+    pending.x = x;
+    pending.y = y;
+    pending.has = true;
+    activeUntil = performance.now() + 1500;
+    start();
+  }
+
+  // Position inside the container, 0 to 1 with y upwards.
+  function locate(clientX: number, clientY: number) {
+    const rect = container.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return null;
+    return { x: (clientX - rect.left) / rect.width, y: 1 - (clientY - rect.top) / rect.height, rect };
+  }
+
+  function follow(clientX: number, clientY: number) {
     if (destroyed || document.hidden) return;
     // Only while the Hero is on screen.
     if (window.scrollY > window.innerHeight * 0.9) {
       lastX = -1;
       return;
     }
-    const rect = container.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = 1 - (event.clientY - rect.top) / rect.height;
+    const at = locate(clientX, clientY);
+    if (!at) return;
+    const { x, y, rect } = at;
     if (x < 0 || x > 1 || y < 0 || y > 1) {
       lastX = -1;
       return;
@@ -362,16 +406,96 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
       const dy = (y - lastY) * 18 * (rect.height / rect.width);
       const len = Math.hypot(dx, dy);
       const k = len > 1 ? 1 / len : 1;
-      pending.vx += dx * k;
-      pending.vy += dy * k;
-      pending.x = x;
-      pending.y = y;
-      pending.has = true;
-      activeUntil = performance.now() + 1500;
-      start();
+      disturb(x, y, dx * k, dy * k);
     }
     lastX = x;
     lastY = y;
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    follow(event.clientX, event.clientY);
+  }
+
+  // --- Press and hold (touch) ----------------------------------------------
+  let touchId: number | null = null;
+  let holding = false;
+  let holdTimer = 0;
+  let dripTimer = 0;
+  let downX = 0;
+  let downY = 0;
+  let touchX = 0;
+  let touchY = 0;
+
+  // A ripple under a finger that is not moving: a small push in any direction.
+  function drip() {
+    const at = locate(touchX, touchY);
+    if (!at || destroyed) return;
+    const angle = Math.random() * Math.PI * 2;
+    disturb(at.x, at.y, Math.cos(angle) * 0.6, Math.sin(angle) * 0.6);
+  }
+
+  function endHold() {
+    window.clearTimeout(holdTimer);
+    window.clearInterval(dripTimer);
+    holdTimer = 0;
+    holding = false;
+    touchId = null;
+    lastX = -1;
+  }
+
+  function currentTouch(list: TouchList) {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].identifier === touchId) return list[i];
+    }
+    return null;
+  }
+
+  function onTouchStart(event: TouchEvent) {
+    endHold();
+    if (event.touches.length !== 1) return;
+    // Links and buttons keep their normal press.
+    if ((event.target as Element | null)?.closest("a, button, input, textarea, select, label")) return;
+    const touch = event.touches[0];
+    touchId = touch.identifier;
+    downX = touchX = touch.clientX;
+    downY = touchY = touch.clientY;
+    holdTimer = window.setTimeout(() => {
+      holding = true;
+      drip();
+      dripTimer = window.setInterval(drip, DRIP_MS);
+      options.onHold();
+    }, HOLD_MS);
+  }
+
+  function onTouchMove(event: TouchEvent) {
+    const touch = currentTouch(event.touches);
+    if (!touch) return;
+    touchX = touch.clientX;
+    touchY = touch.clientY;
+    if (!holding) {
+      if (Math.hypot(touchX - downX, touchY - downY) > HOLD_SLOP) endHold();
+      return;
+    }
+    // While held, dragging paints instead of scrolling.
+    if (event.cancelable) event.preventDefault();
+    follow(touchX, touchY);
+  }
+
+  function onContextMenu(event: Event) {
+    if (touchId !== null) event.preventDefault();
+  }
+
+  function listen() {
+    if (!holdArea) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      return;
+    }
+    holdArea.addEventListener("touchstart", onTouchStart, { passive: true });
+    holdArea.addEventListener("touchmove", onTouchMove, { passive: false });
+    holdArea.addEventListener("touchend", endHold);
+    holdArea.addEventListener("touchcancel", endHold);
+    holdArea.addEventListener("contextmenu", onContextMenu);
+    options.onHoldReady();
   }
 
   function onReducedMotionChange() {
@@ -390,6 +514,13 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
     destroyed = true;
     cancelAnimationFrame(rafId);
     window.removeEventListener("pointermove", onPointerMove);
+    endHold();
+    holdArea?.removeEventListener("touchstart", onTouchStart);
+    holdArea?.removeEventListener("touchmove", onTouchMove);
+    holdArea?.removeEventListener("touchend", endHold);
+    holdArea?.removeEventListener("touchcancel", endHold);
+    holdArea?.removeEventListener("contextmenu", onContextMenu);
+    tall.removeEventListener("change", loadImage);
     reducedMotion.removeEventListener("change", onReducedMotionChange);
     canvas.removeEventListener("webglcontextlost", onContextLost);
     resizeObserver.disconnect();
@@ -399,32 +530,45 @@ export function createHeroFluid(container: HTMLElement, imageUrl: string): HeroF
     canvas.remove();
   }
 
-  const image = new Image();
-  image.decoding = "async";
-  image.onload = () => {
-    if (destroyed || !gl) return;
-    const tex = gl.createTexture();
-    if (!tex) {
-      destroy();
-      return;
-    }
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    imageTex = tex;
-    imageAspect = image.naturalWidth / image.naturalHeight;
-    container.appendChild(canvas);
-    resize();
-    resizeObserver.observe(container);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-  };
-  image.onerror = () => destroy();
-  image.src = imageUrl;
+  // The effect redraws the background, so it has to use the same picture the
+  // CSS is showing; turning the screen swaps both.
+  let wantedUrl = "";
+  function loadImage() {
+    const url = tall.matches ? options.tallImageUrl : imageUrl;
+    wantedUrl = url;
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => {
+      if (destroyed || !gl || url !== wantedUrl) return;
+      const tex = gl.createTexture();
+      if (!tex) {
+        destroy();
+        return;
+      }
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const first = !imageTex;
+      if (imageTex) gl.deleteTexture(imageTex);
+      imageTex = tex;
+      imageAspect = image.naturalWidth / image.naturalHeight;
+      if (!first) return;
+      container.appendChild(canvas);
+      resize();
+      resizeObserver.observe(container);
+      listen();
+    };
+    image.onerror = () => destroy();
+    image.src = url;
+  }
+  loadImage();
+  tall.addEventListener("change", loadImage);
 
   canvas.addEventListener("webglcontextlost", onContextLost);
   reducedMotion.addEventListener("change", onReducedMotionChange);
