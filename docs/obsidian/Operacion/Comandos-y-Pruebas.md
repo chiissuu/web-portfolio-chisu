@@ -956,3 +956,14 @@ Las seis tarjetas abren su ficha (ver [[Mantener-Proyectos]]).
 - **Verificado:** `check` sin errores y `build` correcto; las seis abren y cierran con «atrás»; enlace directo en los dos idiomas (al cerrar deja en Proyectos); Esc y clic fuera en PC sin mover el scroll; Ctrl+clic no se intercepta; «Compartir» copia el enlace; sin desbordes a 320, 360, 375 y 768 px, y a 1280 × 800.
 - **Sin verificar:** el panel de compartir del móvil, el gesto «atrás» en un teléfono real y Safari.
 - **Copias:** `backups/*.pre-sheets-2026-12-14.bak`.
+
+## CV en la web (14 de diciembre de 2026)
+
+El PDF está en `public/assets/cv/CV-Jesus-Leon-Romero.pdf` y se abre en otra pestaña desde tres sitios: «CV» junto a «Contacto» en la barra lateral, un enlace en el menú del móvil y «Ver CV» en Contacto. En `/en/` avisa de que está en español.
+
+**Para actualizarlo:** editar el HTML en `Escritorio/CV`, ejecutar `exportar-cv.ps1`, copiar el PDF a `public/assets/cv/` y hacer commit.
+
+- **Barra lateral:** no admite más filas; el CV comparte la de «Contacto» y no suma altura (medido en 14 tamaños).
+- **Ya pasaba antes del CV:** la barra se sale de la pantalla a 900×600, 900×700, 1024×640, 1280×650 y 1366×657. Pendiente de arreglar.
+- **Verificado:** `check` y `build` sin errores; el PDF responde 200; menú del móvil sin desbordes de 320×568 a 768×1024.
+- **Sin verificar:** abrir el PDF en un teléfono real.

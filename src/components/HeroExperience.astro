@@ -5,7 +5,7 @@ import RollLink from "./RollLink.astro";
 // `stroke="currentColor"` by default, which is why the icons never set an
 // explicit color: they inherit whatever the parent `<a>` sets (light/dark/
 // active box text color — see `.hx-compact-vertical-nav a` below).
-import { House, UserRound, Mail, FolderKanban, BriefcaseBusiness, Wrench, CircleHelp, Sparkles, Crosshair } from "lucide-astro";
+import { House, UserRound, Mail, FolderKanban, BriefcaseBusiness, Wrench, CircleHelp, Sparkles, Crosshair, FileText } from "lucide-astro";
 import type { HeroExperienceContent } from "../lib/content-types";
 import type { Locale } from "../lib/i18n";
 
@@ -76,6 +76,7 @@ const sidebarNavItems = [
 // (sharpen/saturate/etc.) to try to disguise that — only the deliberate
 // scroll-driven blur (see --portrait-blur) touches this image.
 const portraitSrc = `${base}/assets/images/profile-cutout-alt.png`;
+const cvHref = `${base}${t.contact.links.cv}`;
 
 // `displayWordmark` ("CHISU") is the giant decorative hero mark's
 // accessible name — NOT the site's real name (that's `siteName`,
@@ -320,7 +321,10 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         <span class="hx-compact-social-arrow" aria-hidden="true">&#8599;</span>
       </a>
     </div>
-    <a class="hx-btn hx-metal-button hx-compact-cta" href="#contact"><span class="hx-metal-content">{t.nav.contact}</span></a>
+    <div class="hx-compact-cta-row">
+      <a class="hx-btn hx-metal-button hx-compact-cta" href="#contact"><span class="hx-metal-content">{t.nav.contact}</span></a>
+      <a class="hx-btn hx-metal-button hx-compact-cta hx-compact-cv" href={cvHref} target="_blank" rel="noopener" aria-label={t.contact.links.cvAria} title={t.contact.links.cvAria}><span class="hx-metal-content">CV</span></a>
+    </div>
   </article>
 </aside>
 
@@ -492,6 +496,11 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         <a class="hx-compact-social-row" href={t.contact.links.linktree} target="_blank" rel="noopener noreferrer">
           <img class="hx-compact-social-icon" src={`${base}/assets/icons/social/linktree-gold.png`} alt="" aria-hidden="true" width="96" height="96" loading="lazy" decoding="async" />
           <span>{t.contact.links.linktreeLabel}</span>
+          <span class="hx-compact-social-arrow" aria-hidden="true">&#8599;</span>
+        </a>
+        <a class="hx-compact-social-row hx-compact-social-cv" href={cvHref} target="_blank" rel="noopener" aria-label={t.contact.links.cvAria}>
+          <FileText class="hx-compact-social-icon" aria-hidden="true" />
+          <span>{t.contact.links.cvButton}</span>
           <span class="hx-compact-social-arrow" aria-hidden="true">&#8599;</span>
         </a>
       </div>
@@ -1797,6 +1806,24 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
   .hx-compact-social-linkedin {
     cursor: not-allowed;
     opacity: 0.75;
+  }
+
+  /* The CV has no logo file: a line icon in the same gold as the others. */
+  .hx-compact-social-cv :global(svg) {
+    color: #e0c58b;
+  }
+
+  /* "Contacto" and "CV" side by side: the sidebar has no height to spare. */
+  .hx-compact-cta-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: calc(0.35 * var(--u));
+  }
+
+  .hx-compact-cta-row .hx-compact-cv {
+    min-width: 0;
+    padding-inline: calc(0.7 * var(--u));
   }
 
   /* Sidebar-only dimensions; the shared metallic face is defined above. */

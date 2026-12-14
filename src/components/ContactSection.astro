@@ -1,5 +1,5 @@
 ---
-import { Mail, Copy } from "lucide-astro";
+import { Mail, Copy, FileText } from "lucide-astro";
 import ContactForm from "./ContactForm.astro";
 import ContactBridge from "./ContactBridge.astro";
 import type { ContactSectionContent } from "../lib/content-types";
@@ -56,6 +56,11 @@ const channels = [
             <span class="ct-copy-label" aria-live="polite">{c.copyLabel}</span>
           </button>
         </div>
+
+        <a class="ct-cv" href={`${base}${links.cv}`} target="_blank" rel="noopener" aria-label={links.cvAria}>
+          <FileText size={18} aria-hidden="true" />
+          <span>{links.cvButton}</span>
+        </a>
 
         <p class="ct-channels-label">{c.channelsLabel}</p>
         <ul class="ct-channels">
@@ -214,6 +219,35 @@ const channels = [
 
   .ct-copy:focus-visible {
     outline: 2px solid var(--color-brand-gold);
+    outline-offset: 3px;
+  }
+
+  /* The CV: an outlined button, so the gold email one stays the main action. */
+  .ct-cv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgb(224 197 139 / 55%);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #e0c58b;
+  }
+
+  .ct-cv:hover,
+  .ct-cv:focus-visible {
+    background: rgb(224 197 139 / 12%);
+    color: #f3e6c4;
+  }
+
+  .ct-cv:focus-visible {
+    outline: 2px solid #e0c58b;
     outline-offset: 3px;
   }
 

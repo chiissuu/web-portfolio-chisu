@@ -494,6 +494,9 @@ const es = {
     formTitle: "O déjame un mensaje",
     links: {
       email: "jesusleonromero233@gmail.com",
+      cv: "/assets/cv/CV-Jesus-Leon-Romero.pdf",
+      cvButton: "Ver CV",
+      cvAria: "Ver CV (PDF, se abre en otra pestaña)",
       github: "https://github.com/chiissuu",
       githubLabel: "GitHub",
       linktree: "https://linktr.ee/chiissuu",
@@ -1132,6 +1135,9 @@ const en = {
     formTitle: "Or leave me a message",
     links: {
       email: "jesusleonromero233@gmail.com",
+      cv: "/assets/cv/CV-Jesus-Leon-Romero.pdf",
+      cvButton: "View CV (Spanish)",
+      cvAria: "View CV (Spanish), PDF, opens in a new tab",
       github: "https://github.com/chiissuu",
       githubLabel: "GitHub",
       linktree: "https://linktr.ee/chiissuu",

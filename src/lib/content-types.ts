@@ -423,6 +423,11 @@ export interface ToolsHomeSectionContent {
 
 export interface ContactLinks {
   email: string;
+  /** Path of the CV (a PDF in `public/`), the text of the button in Contact,
+   * and its accessible name. */
+  cv: string;
+  cvButton: string;
+  cvAria: string;
   github: string;
   githubLabel: string;
   linktree: string;
