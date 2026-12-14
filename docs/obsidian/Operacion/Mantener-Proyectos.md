@@ -38,7 +38,7 @@ Plantilla:
 ```js
 {
   id: "07",
-  art: "graph",                       // opcional: network | cache | order | shop | graph | target
+  art: "graph",                       // opcional: network | spam | lyrics | order | shop | graph | cache | target
   category: "AUTOMATIZACIÓN",         // una o dos palabras, en mayúsculas
   tags: ["Python", "Playwright"],     // hasta 3 etiquetas cortas
   title: "Nombre del proyecto",
@@ -60,8 +60,8 @@ Plantilla:
 | `description` | Sí | Unos 180–190 caracteres como máximo (las más largas actuales tienen 182). Si es más larga el texto sube y se acerca a la ilustración; probar a 1280px de ancho |
 | `status` | Sí (puede ser `""`) | Con texto aparece tras la categoría y un punto dorado que parpadea («En desarrollo»). Con `""` no se muestra nada |
 | `href` | No | Sin `href` la tarjeta no es un enlace y su flecha se atenúa (útil para un notebook sin repositorio). Con `http(s)://` se abre en pestaña nueva |
-| `art` | No | Ilustración de línea dorada. Valores válidos: `network`, `cache`, `order`, `shop`, `graph`, `target` (en [ProjectArt.astro](../../../src/components/ProjectArt.astro)). Un valor que no exista **dibuja la zona vacía**, así que omitir el campo o usar uno de la lista |
-| `metric` | No | Cifra grande sobre la ilustración (hoy «0,99 exactitud»). Solo está pensada para proyectos con `art` |
+| `art` | No | Ilustración de línea dorada. Valores válidos: `network`, `spam`, `lyrics`, `order`, `shop`, `graph` y, sin usar ahora, `cache` y `target` (en [ProjectArt.astro](../../../src/components/ProjectArt.astro)). Un valor que no exista **dibuja la zona vacía**, así que omitir el campo o usar uno de la lista |
+| `metric` | No | Cifra grande sobre la ilustración (hoy «98,7% validación» y «0,900 MCC en Kaggle»). Solo está pensada para proyectos con `art` |
 
 ### Orden = destacados
 La lista se muestra tal cual está escrita. Los **dos primeros proyectos con `art`** dan los dibujos grandes y tenues a los lados del título (cabecera). Si en el futuro hay 20 proyectos pero solo quieres destacar unos pocos, ponlos **primero** y deja los demás después. Con menos de dos proyectos con `art` simplemente aparece un esquema o ninguno.
@@ -115,3 +115,12 @@ Constantes de animación en [ShowcaseSection.astro](../../../src/components/Show
 ## Relacionado
 
 [[Contenido-por-Seccion]] · [[Otras-Secciones-y-Compartidos]] · [[Bilingue-ES-EN]] · [[Comandos-y-Pruebas]] · [[Logos-Stack]]
+
+## Fichas de proyecto (desde el 14 de diciembre de 2026)
+
+Al tocar una tarjeta se abre una ficha (`ProjectSheets.astro`): hoja inferior en móvil y tableta, panel centrado desde 900 px. Cada una tiene su dirección, `/#project-<slug>` (también bajo `/en/`), se cierra con «atrás», Esc, la X o tocando fuera.
+
+- **Contenido:** `src/content/project-details.js`, en `es` y `en`. Las cifras salen del README de cada repositorio; si cambia allí, cambiar aquí.
+- **Enlace con la tarjeta:** el campo `slug` del proyecto en `site.js`. Un proyecto sin `slug` o sin entrada sigue enlazando directo a su repositorio.
+- **Partes de una ficha:** `context`, `summary`, `figures`, `table` (con `chosen`) o `list`, `decision`, `learned`, `tech` y `links` (`github`, `kaggle`, `demo`).
+- **Sin JavaScript o con Ctrl/clic central,** la tarjeta abre el repositorio.

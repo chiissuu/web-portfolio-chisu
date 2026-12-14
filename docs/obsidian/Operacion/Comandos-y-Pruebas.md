@@ -929,3 +929,30 @@ Actualizar junto al cambio de código: rutas, contratos, límites, estados, fuen
 ## Relacionado
 
 [[01-Arquitectura-y-Stack|Arquitectura-y-Stack]] · [[Hallazgos-y-Pendientes]] · [[Hero-y-Sidebar]] · [[Conversor-de-Video]]
+
+## Proyectos nuevos, FAQ de diseño y tarjetas estrechas (14 de diciembre de 2026)
+
+- **Proyectos (ES y EN):** salen MegatronixOS y Aim Trainer; entran el detector de spam y el género musical, con ilustraciones nuevas (`spam`, `lyrics`). Perros y gatos pasa a «98,7 % validación · 91 % Kaggle», sin «En desarrollo» y con enlace. Fortnite enlaza al nombre actual del repo.
+- **FAQ 05:** decía que el archivo de diseño estaba enlazado en Sobre mí y no lo estaba. Ahora enlaza a la carpeta de Drive (pública) en pestaña nueva.
+- **Tarjetas por debajo de 1440 px:** el dibujo tenía un hueco fijo y el texto se le montaba encima (también en las tarjetas antiguas, sobre todo de 900 a 1366 px y a 320 px). Ahora el dibujo ocupa el espacio libre, las tarjetas pequeñas usan letra menor y crecen si hace falta. Desde 1440 px no cambia nada.
+- **Verificado:** `check` sin errores y `build` correcto; sin solapes ni texto cortado a 320, 390, 768, 900, 1024, 1279, 1366 y 1440 px en los dos idiomas; carrusel fijado con animaciones a 1024 × 768.
+- **Sin verificar:** dispositivos reales, el carrusel con animaciones a 1366 y 1440, y Safari (se usa `overflow: clip` y consultas de contenedor).
+- **Copias:** `backups/*pre-projects-2026-12-14.bak` y `ProjectCard.astro.pre-fit-2026-12-14.bak`.
+
+## Barra inferior, mantener pulsado y Aim Trainer (14 de diciembre de 2026)
+
+- **Barra inferior (hasta 899 px, móvil y tableta):** logo, ES | EN, animaciones y la llave del menú pasan abajo. El Hero sube (el wordmark ya no esquiva la fila de arriba), el aviso de animaciones sale encima de la barra y el pie deja hueco. En el menú abierto, la última fila repite la barra (idioma, animaciones y cerrar) en el mismo sitio. La barra se oculta mientras se escribe en un campo. Desde 900 px no cambia.
+- **Mantener pulsado (pantallas táctiles, `src/lib/heroFluid.ts`):** tras 240 ms sin mover más de 10 px, el dedo mueve el fondo y arrastrar no hace scroll; un deslizamiento normal sigue bajando la página. Usa el fondo vertical en móvil. En táctil el efecto es más intenso que con ratón (`uBoost`). El aviso «Mantén pulsado el fondo» sale hasta que se usa una vez (`chiissuu:hold-hint`). Con animaciones apagadas no existe.
+- **Aim Trainer (`src/components/AimTrainer.astro`, prueba):** 15 s, 6 dianas en 24 casillas; se abre con el botón de la diana del menú (móvil y tableta) o el enlace del pie (todas las pantallas). Guarda solo la mejor marca (`chiissuu:aim-best`). No lleva la clasificación del original: tenía nombres de personas reales con puntuaciones inventadas.
+  - **Para quitarlo:** borrar el componente, su uso en `HomePage.astro`, el botón `hx-aim-key` (HeroExperience), el botón `fq-aim` (FaqSection), las cadenas `aim` de `site.js` y sus tipos.
+- **Verificado:** `check` sin errores y `build` correcto; sin solapes a 320×640, 360×740, 375×667, 390×844, 430×932, 768×800, 768×1024 y 820×680; menú sin desplazamiento vertical; gesto probado con eventos táctiles simulados (el deslizamiento no se bloquea, el arrastre sí, el lienzo pinta); efecto con ratón intacto; partida completa del juego.
+- **Sin verificar:** dispositivos reales, Safari/iOS y la sensación del gesto con el dedo.
+- **Copias:** `backups/*pre-bottombar-2026-12-14.bak`, `*pre-touch-*`, `*pre-aim-*`.
+
+## Fichas de proyecto (14 de diciembre de 2026)
+
+Las seis tarjetas abren su ficha (ver [[Mantener-Proyectos]]).
+
+- **Verificado:** `check` sin errores y `build` correcto; las seis abren y cierran con «atrás»; enlace directo en los dos idiomas (al cerrar deja en Proyectos); Esc y clic fuera en PC sin mover el scroll; Ctrl+clic no se intercepta; «Compartir» copia el enlace; sin desbordes a 320, 360, 375 y 768 px, y a 1280 × 800.
+- **Sin verificar:** el panel de compartir del móvil, el gesto «atrás» en un teléfono real y Safari.
+- **Copias:** `backups/*.pre-sheets-2026-12-14.bak`.

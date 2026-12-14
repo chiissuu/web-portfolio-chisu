@@ -171,3 +171,18 @@ Hasta 640 px de ancho el Hero tiene su propia composición, inspirada en la de h
 ## Relacionado
 
 [[03-Sistema-de-Diseno|Sistema-de-Diseno]] · [[02-Rutas-y-Navegacion|Rutas-y-Navegacion]] · [[04-Accesibilidad-y-Movimiento|Accesibilidad-y-Movimiento]] · [[Hallazgos-y-Pendientes]]
+
+## Móvil y tableta desde el 14 de diciembre de 2026
+
+Los controles que estaban arriba (`.hx-topbar` y la llave del menú) van en una barra inferior, y el efecto líquido del fondo funciona en táctil manteniendo pulsado. Ver [[Comandos-y-Pruebas]].
+
+## Foto del Hero: prueba descartada (14 de diciembre de 2026)
+
+Se probó la foto de medio cuerpo de LinkedIn. **Se queda la foto del móvil** hasta tener una nueva de cuerpo entero; la prueba se quitó del código.
+
+Para la próxima foto:
+
+- Vertical, de cuerpo entero con los pies y algo de margen sobre el pelo.
+- Alta resolución: la actual mide 441 × 566 px y por eso se ve suave en PC. Buscar 2000 px de alto o más.
+- **Ropa clara:** en PC el título es oscuro y va sobre el torso; con ropa oscura no se lee.
+- Fondo liso que contraste, para recortarlo bien.
