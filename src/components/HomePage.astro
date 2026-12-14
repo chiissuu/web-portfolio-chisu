@@ -7,6 +7,8 @@ import ProjectsSection from "./ProjectsSection.astro";
 import ServicesSection from "./ServicesSection.astro";
 import ToolsSection from "./ToolsSection.astro";
 import FaqSection from "./FaqSection.astro";
+import AimTrainer from "./AimTrainer.astro";
+import ProjectSheets from "./ProjectSheets.astro";
 import { alternatesFor, type Locale } from "../lib/i18n";
 import { content } from "../content/site.js";
 
@@ -35,6 +37,8 @@ const alternates = alternatesFor("/");
     <ContactSection t={t} />
     <FaqSection t={t} />
   </main>
+  <AimTrainer t={t.aim} />
+  <ProjectSheets projects={t.projects.items} locale={locale} />
 </Layout>
 
 <style is:global>

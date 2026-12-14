@@ -1,0 +1,560 @@
+---
+// Aim Trainer: the site's version of github.com/chiissuu/aim-trainer (15 s,
+// a 24-cell board with 6 targets; hits, misses and accuracy), restyled with
+// the Hero's dark gold and cut corners. Any element with `data-aim-open`
+// opens it. Only the best score is kept, in this browser.
+// To remove it: delete this file, its use in HomePage.astro, the
+// `data-aim-open` buttons (drawer in HeroExperience, footer in FaqSection) and
+// the `aim` strings.
+import { X } from "lucide-astro";
+import type { AimContent } from "../lib/content-types";
+
+interface Props {
+  t: AimContent;
+}
+
+const { t } = Astro.props as Props;
+const cells = Array.from({ length: 24 }, (_, i) => i);
+---
+
+<dialog class="aim" id="aim" aria-labelledby="aim-title" data-target={t.target} data-empty={t.empty}>
+  <div class="aim-shell">
+    <header class="aim-head">
+      <h2 class="aim-title" id="aim-title">{t.title}</h2>
+      <button type="button" class="aim-close" id="aim-close" aria-label={t.close}>
+        <X size={20} aria-hidden="true" />
+      </button>
+    </header>
+
+    <dl class="aim-stats">
+      <div><dt>{t.time}</dt><dd id="aim-time">15</dd></div>
+      <div><dt>{t.hits}</dt><dd id="aim-hits">0</dd></div>
+      <div><dt>{t.misses}</dt><dd id="aim-misses">0</dd></div>
+      <div><dt>{t.accuracy}</dt><dd id="aim-accuracy">0%</dd></div>
+    </dl>
+
+    <div class="aim-stage">
+      <div class="aim-board" id="aim-board" role="group" aria-label={t.board}>
+        {cells.map((i) => (
+          <button type="button" class="aim-cell" data-index={i} tabindex="-1" aria-label={t.empty} />
+        ))}
+      </div>
+
+      <div class="aim-panel" id="aim-panel">
+        <div class="aim-intro" id="aim-intro">
+          <p>{t.intro}</p>
+        </div>
+        <div class="aim-result" id="aim-result" hidden>
+          <p class="aim-score" id="aim-score">0</p>
+          <p class="aim-score-label">{t.result}</p>
+          <p class="aim-score-sub" id="aim-score-accuracy"></p>
+          <p class="aim-record" id="aim-record" hidden>{t.record}</p>
+        </div>
+        <p class="aim-best" id="aim-best" data-label={t.best} data-accuracy={t.accuracy} hidden></p>
+        <button type="button" class="aim-start" id="aim-start" data-start={t.start} data-again={t.again}>{t.start}</button>
+      </div>
+    </div>
+
+    <p class="aim-status" id="aim-status" role="status"></p>
+  </div>
+</dialog>
+
+<style>
+  .aim {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: #f3e6c4;
+    background:
+      radial-gradient(90% 60% at 50% 0%, rgb(193 155 61 / 22%), transparent 70%),
+      linear-gradient(180deg, #17130b, #0b0904);
+    font-family: var(--font-body);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .aim::backdrop {
+    background: rgb(5 5 5 / 80%);
+  }
+
+  .aim-shell {
+    --board-w: min(100%, 46rem);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    width: var(--board-w);
+    min-height: 100%;
+    margin: 0 auto;
+    padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .aim-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .aim-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 6vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #efd683;
+  }
+
+  /* Cut corners with a gold rim, as on the Hero's cards. */
+  .aim-close,
+  .aim-stats > div,
+  .aim-board,
+  .aim-panel,
+  .aim-start {
+    --c: 0.7rem;
+    --t: 1.5px;
+    --k: calc(var(--t) * 0.4142);
+    position: relative;
+    clip-path: polygon(
+      var(--c) 0,
+      100% 0,
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      0 100%,
+      0 var(--c)
+    );
+  }
+
+  .aim-close::before,
+  .aim-stats > div::before,
+  .aim-board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(135deg, #efd683 8%, #b08a32 30%, #c19b3d 48%, #efd683 72%, #b08a32);
+    clip-path: polygon(
+      evenodd,
+      var(--c) 0,
+      100% 0,
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      0 100%,
+      0 var(--c),
+      var(--c) 0,
+      calc(var(--c) + var(--k)) var(--t),
+      calc(100% - var(--t)) var(--t),
+      calc(100% - var(--t)) calc(100% - var(--c) - var(--k)),
+      calc(100% - var(--c) - var(--k)) calc(100% - var(--t)),
+      var(--t) calc(100% - var(--t)),
+      var(--t) calc(var(--c) + var(--k)),
+      calc(var(--c) + var(--k)) var(--t)
+    );
+  }
+
+  .aim-close {
+    --c: 0.55rem;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    color: #f3e6c4;
+    background: rgb(14 12 8 / 80%);
+    cursor: pointer;
+  }
+
+  .aim-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .aim-stats > div {
+    --c: 0.55rem;
+    padding: 0.5rem 0.25rem;
+    text-align: center;
+    background: rgb(255 255 255 / 4%);
+  }
+
+  .aim-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(243 230 196 / 70%);
+  }
+
+  .aim-stats dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #efd683;
+  }
+
+  .aim-stage {
+    position: relative;
+  }
+
+  /* Upright screens: 4 columns x 6 rows (bigger targets for a thumb). */
+  .aim-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.5rem;
+    background: rgb(0 0 0 / 35%);
+    touch-action: manipulation;
+  }
+
+  .aim-cell {
+    aspect-ratio: 1;
+    max-height: calc((100svh - 14rem) / 6);
+    width: 100%;
+    justify-self: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: crosshair;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .aim-cell::after {
+    content: "";
+    display: block;
+    width: min(74%, 5rem);
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    background: rgb(224 197 139 / 7%);
+  }
+
+  .aim-cell.is-target::after {
+    background: radial-gradient(
+      circle,
+      #fff3c4 0 13%,
+      #4a3710 14% 27%,
+      #efd683 28% 45%,
+      #4a3710 46% 58%,
+      #c9a443 59% 100%
+    );
+    box-shadow: 0 0 14px rgb(224 197 139 / 45%), 0 3px 0 #3a2a0e;
+  }
+
+  .aim-cell.is-miss::after {
+    background: rgb(214 82 56 / 70%);
+  }
+
+  .aim-cell:focus-visible {
+    outline: 2px solid #efd683;
+    outline-offset: -2px;
+  }
+
+  @media (orientation: landscape) {
+    .aim-board {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .aim-cell {
+      max-height: calc((100svh - 13rem) / 4);
+      min-height: 2.75rem;
+    }
+  }
+
+  .aim-panel {
+    /* Just inside the board, so its gold rim stays visible around it. */
+    position: absolute;
+    inset: 1.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    overflow: auto;
+    text-align: center;
+    background: rgb(11 9 4 / 88%);
+  }
+
+  .aim-panel[hidden],
+  .aim-result[hidden],
+  .aim-intro[hidden] {
+    display: none;
+  }
+
+  .aim-panel p {
+    max-width: 22rem;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .aim-panel .aim-score {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 16vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: #efd683;
+  }
+
+  .aim-score-label,
+  .aim-best,
+  .aim-panel .aim-record {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .aim-panel .aim-record {
+    color: #efd683;
+  }
+
+  .aim-best {
+    color: rgb(243 230 196 / 70%);
+  }
+
+  .aim-start {
+    min-height: 2.9rem;
+    padding: 0 2rem;
+    border: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #211b0e;
+    background: linear-gradient(180deg, #fbeba0, #e2c156 30%, #b08a32 55%, #f3da8a);
+    cursor: pointer;
+  }
+
+  .aim-close:focus-visible,
+  .aim-start:focus-visible {
+    outline: 2px solid #fff3c4;
+    outline-offset: -5px;
+  }
+
+  .aim-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :global(html:not([data-motion="off"])) .aim-cell.is-target::after {
+    animation: aim-pop 0.14s ease-out;
+  }
+
+  @keyframes aim-pop {
+    from {
+      transform: scale(0.55);
+    }
+  }
+
+  :global(html.aim-open) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById("aim") as HTMLDialogElement | null;
+
+  if (dialog) {
+    const ROUND_MS = 15000;
+    const TARGETS = 6;
+    const BEST_KEY = "chiissuu:aim-best";
+
+    const byId = (id: string) => dialog.querySelector<HTMLElement>(`#${id}`)!;
+    const board = byId("aim-board");
+    const cells = Array.from(board.querySelectorAll<HTMLButtonElement>(".aim-cell"));
+    const panel = byId("aim-panel");
+    const intro = byId("aim-intro");
+    const result = byId("aim-result");
+    const record = byId("aim-record");
+    const bestLine = byId("aim-best");
+    const startButton = byId("aim-start");
+    const status = byId("aim-status");
+
+    let hits = 0;
+    let misses = 0;
+    let deadline = 0;
+    let timer = 0;
+    let playing = false;
+
+    const accuracy = () => (hits + misses === 0 ? 0 : Math.round((hits / (hits + misses)) * 100));
+
+    function readBest(): { hits: number; accuracy: number } | null {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BEST_KEY) ?? "null");
+        return typeof saved?.hits === "number" && typeof saved?.accuracy === "number" ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function showBest() {
+      const best = readBest();
+      bestLine.hidden = !best;
+      if (best) {
+        bestLine.textContent = `${bestLine.dataset.label}: ${best.hits} · ${bestLine.dataset.accuracy} ${best.accuracy}%`;
+      }
+    }
+
+    function setTarget(cell: HTMLButtonElement, on: boolean) {
+      cell.classList.toggle("is-target", on);
+      cell.tabIndex = on ? 0 : -1;
+      cell.setAttribute("aria-label", (on ? dialog!.dataset.target : dialog!.dataset.empty) ?? "");
+    }
+
+    function spawn(except?: HTMLButtonElement) {
+      const free = cells.filter((cell) => cell !== except && !cell.classList.contains("is-target"));
+      const cell = free[Math.floor(Math.random() * free.length)];
+      setTarget(cell, true);
+      return cell;
+    }
+
+    function showStats(secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))) {
+      byId("aim-time").textContent = String(secondsLeft);
+      byId("aim-hits").textContent = String(hits);
+      byId("aim-misses").textContent = String(misses);
+      byId("aim-accuracy").textContent = `${accuracy()}%`;
+    }
+
+    function stop() {
+      playing = false;
+      window.clearInterval(timer);
+      cells.forEach((cell) => {
+        cell.classList.remove("is-miss");
+        setTarget(cell, false);
+      });
+    }
+
+    function reset() {
+      stop();
+      hits = 0;
+      misses = 0;
+      showStats(ROUND_MS / 1000);
+      panel.hidden = false;
+      intro.hidden = false;
+      result.hidden = true;
+      status.textContent = "";
+      startButton.textContent = startButton.dataset.start ?? "";
+      showBest();
+    }
+
+    function finish() {
+      stop();
+      const score = accuracy();
+      const best = readBest();
+      const isRecord = hits > 0 && (!best || hits > best.hits || (hits === best.hits && score > best.accuracy));
+      if (isRecord) {
+        try {
+          localStorage.setItem(BEST_KEY, JSON.stringify({ hits, accuracy: score }));
+        } catch {
+          // storage blocked: the result is shown, just not remembered
+        }
+      }
+      showStats(0);
+      byId("aim-score").textContent = String(hits);
+      byId("aim-score-accuracy").textContent = `${bestLine.dataset.accuracy}: ${score}%`;
+      record.hidden = !isRecord;
+      showBest();
+      intro.hidden = true;
+      result.hidden = false;
+      panel.hidden = false;
+      startButton.textContent = startButton.dataset.again ?? "";
+      status.textContent = `${byId("aim-score").nextElementSibling?.textContent}: ${hits}`;
+      startButton.focus({ preventScroll: true });
+    }
+
+    function start() {
+      reset();
+      playing = true;
+      panel.hidden = true;
+      deadline = Date.now() + ROUND_MS;
+      for (let i = 0; i < TARGETS; i++) spawn();
+      showStats();
+      timer = window.setInterval(() => {
+        if (Date.now() >= deadline) finish();
+        else showStats();
+      }, 100);
+      cells.find((cell) => cell.tabIndex === 0)?.focus({ preventScroll: true });
+    }
+
+    function shoot(cell: HTMLButtonElement) {
+      if (!playing) return;
+      if (Date.now() >= deadline) {
+        finish();
+        return;
+      }
+      if (cell.classList.contains("is-target")) {
+        const hadFocus = document.activeElement === cell;
+        const next = spawn(cell);
+        setTarget(cell, false);
+        hits++;
+        if (hadFocus) next.focus({ preventScroll: true });
+      } else {
+        misses++;
+        cell.classList.add("is-miss");
+        window.setTimeout(() => cell.classList.remove("is-miss"), 180);
+      }
+      showStats();
+    }
+
+    // Fingers and mouse score on press (no click delay); the keyboard arrives
+    // as a click without a pointer (`detail` 0).
+    board.addEventListener("pointerdown", (event) => {
+      const cell = (event.target as Element).closest<HTMLButtonElement>(".aim-cell");
+      if (cell && event.button === 0) shoot(cell);
+    });
+    board.addEventListener("click", (event) => {
+      const cell = (event.target as Element).closest<HTMLButtonElement>(".aim-cell");
+      if (cell && event.detail === 0) shoot(cell);
+    });
+    // Holding Enter or space must not machine-gun the targets.
+    board.addEventListener("keydown", (event) => {
+      if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+    });
+    dialog.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    startButton.addEventListener("click", start);
+    byId("aim-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+      stop();
+      document.documentElement.classList.remove("aim-open");
+      // The button that opened it may be inside the menu, which is closed now.
+      const active = document.activeElement;
+      if (!active || active === document.body) {
+        document.getElementById("hx-mobile-toggle")?.focus({ preventScroll: true });
+      }
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-aim-open]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (document.documentElement.classList.contains("hx-mobile-nav-open")) {
+          document.getElementById("hx-mobile-toggle")?.click();
+        }
+        reset();
+        document.documentElement.classList.add("aim-open");
+        dialog.showModal();
+        startButton.focus({ preventScroll: true });
+      });
+    });
+  }
+</script>
