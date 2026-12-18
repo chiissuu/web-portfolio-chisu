@@ -37,29 +37,13 @@ const { process } = Astro.props as Props;
   }
 
   .sp-title {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
     margin: 0 0 clamp(1.4rem, 3vw, 2rem);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--color-brand-gold);
-  }
-
-  .sp-title::before,
-  .sp-title::after {
-    content: "";
-    width: clamp(2rem, 6vw, 4.5rem);
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(193 155 61 / 70%));
-  }
-
-  .sp-title::after {
-    transform: scaleX(-1);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.3vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--theme-text);
   }
 
   .sp-steps {
@@ -102,8 +86,7 @@ const { process } = Astro.props as Props;
     background: linear-gradient(135deg, #fff3c4, #efd683 45%, #c9a443);
     box-shadow:
       0 0 0 1.5px #8f6c24,
-      0 0 16px rgb(239 214 131 / 90%),
-      0 0 34px rgb(239 214 131 / 45%);
+      0 0 8px rgb(239 214 131 / 45%);
   }
 
   .sp-num {

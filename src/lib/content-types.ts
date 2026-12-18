@@ -98,7 +98,6 @@ export interface HeroContent {
   /** Short summary of the About section, shown instead of `personalNote` on phones. */
   personalNoteShort: string;
   /** Touch screens: says that pressing and holding moves the background. */
-  holdHint: string;
 }
 
 /** `AimTrainer.astro`, the mini-game opened from the menu and the footer. */

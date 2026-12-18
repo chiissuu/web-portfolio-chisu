@@ -154,13 +154,11 @@ function decorateParagraph(paragraph: string, rules: readonly ProsePart[] = anno
                     return (
                       <li class:list={["ab-step", step.index % 2 === 0 ? "ab-step--left" : "ab-step--right", { "ab-step--closing": step.kind === "closing" }]}>
                         <span class="ab-step-node" data-ab-node aria-hidden="true"></span>
-                        <span class="ab-step-num" aria-hidden="true">{String(step.index + 1).padStart(2, "0")}</span>
                         {step.kind === "closing" ? (
                           <>
                             <p class="ab-closing-text">{step.text}</p>
                             <a class="ab-cta" href={about.aboutMe.projectsCta.href}>
                               <span>{about.aboutMe.projectsCta.label}</span>
-                              <span class="ab-cta-arrow" aria-hidden="true">&#8594;</span>
                             </a>
                           </>
                         ) : (

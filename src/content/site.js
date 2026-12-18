@@ -59,7 +59,6 @@ const es = {
     primaryCta: "Ver Proyectos",
     secondaryCta: "Sobre Mí",
     imageAlt: "Retrato de Jesús León",
-    holdHint: "Mantén pulsado el fondo",
     motion: {
       label: "Animaciones",
       on: "sí",
@@ -99,7 +98,7 @@ const es = {
         intro: "/whoami",
         difference: "Qué me diferencia de la competencia",
       },
-      closingPhrase: "proyectos con más profundidad, más personalidad y una experiencia cuidada.",
+      closingPhrase: "no tener que elegir entre que algo funcione bien y que se vea bien.",
       projectsCta: { label: "Ver mis proyectos", href: "#projects" },
       accents: {
         strong: ["Jesús León Romero Atienza", "Ingeniería del Software", "Big Data", "desarrollo full-stack", "bases de datos", "arquitectura de software", "programación de sistemas", "diseño gráfico", "trabajar en equipo", "versión propia", "varias capas"],
@@ -128,7 +127,7 @@ const es = {
         "Lo que me diferencia de la competencia es la forma de conectar la tecnología con el diseño gráfico, el análisis de negocios y las finanzas.",
         "Mi experiencia en esports me ha enseñado a trabajar en equipo, mantener la disciplina y tomar decisiones bajo presión.",
         "La moda, la música y las redes sociales influyen en mi criterio visual y en la forma de comunicar mis proyectos.",
-        "Esta combinación de disciplinas me ayuda a dar a cada proyecto una versión propia, con varias capas que se refuerzan entre sí. Así puedo crear soluciones que funcionan, transmiten una identidad y conectan con las personas. Mi diferencia frente a la competencia está en esa suma de perspectivas: proyectos con más profundidad, más personalidad y una experiencia cuidada.",
+        "Considero que mezclar todo esto me ayuda a dar a cada proyecto una versión propia, ya que lo puedo pensar en varias capas a la vez: cómo funciona, cómo se ve y qué le transmite a la persona que lo usa. Y para mí esa es la diferencia: no tener que elegir entre que algo funcione bien y que se vea bien.",
       ],
     },
     skillsTitle: "MI STACK DE TRABAJO",
@@ -229,8 +228,8 @@ const es = {
       crop: { x: 103, y: 389, width: 1817, height: 436 },
     },
     note:
-      "Una selección de los proyectos más relevantes que he desarrollado en mi trayectoria como ingeniero tecnológico.",
-    noteStrong: ["proyectos más relevantes", "ingeniero tecnológico"],
+      "Modelos de machine learning, una plataforma en Java, una web y un script en Python. Todos con su código en GitHub.",
+    noteStrong: ["machine learning", "código en GitHub"],
     moreLabel: "Ver más en GitHub",
     moreHref: "https://github.com/chiissuu",
     railNav: {
@@ -249,7 +248,7 @@ const es = {
         description:
           "Cuatro experimentos con Keras y TensorFlow, de una CNN propia a VGG16 preentrenada. El modelo elegido logra un 91 % en Kaggle.",
         status: "",
-        metric: { value: "98,7%", label: "validación" },
+        metric: { value: "91%", label: "en Kaggle" },
         href: "https://github.com/chiissuu/cats-vs-dogs-cnn-transfer-learning",
       },
       {
@@ -400,18 +399,6 @@ const es = {
           art: "video",
           href: "/video-converters/",
         },
-        {
-          title: "Herramientas de boosting para redes sociales",
-          status: "En desarrollo",
-          text:
-            "Colección de utilidades para analizar y hacer crecer cuentas en redes sociales, empezando por Instagram. La lógica y los scripts se irán conectando poco a poco.",
-          tags: ["Redes sociales", "Boosting", "Próximamente"],
-          cta: "Próximamente",
-          state: "building",
-          category: "Redes sociales",
-          featured: true,
-          art: "social",
-        },
       ],
     },
   },
@@ -429,7 +416,7 @@ const es = {
         { text: "desarrollo técnico", strong: true },
         { text: " y " },
         { text: "criterio visual", strong: true },
-        { text: " para que tu negocio resuelva bien ambas partes: automatizo procesos y creo páginas web comerciales con una estética cuidada." },
+        { text: ": automatizo tareas que hoy haces a mano y hago la web de tu negocio, del código al diseño." },
       ],
       process: {
         title: "Cómo trabajo",
@@ -484,7 +471,7 @@ const es = {
       height: 1145,
       crop: { x: 234, y: 396, width: 1562, height: 423 },
     },
-    text: "Abierto a colaborar, seguir aprendiendo y construir productos digitales con criterio técnico y visual.",
+    text: "Si tienes un proyecto, una oferta o una pregunta sobre algo de lo que has visto aquí, escríbeme.",
     directTitle: "Escríbeme directamente",
     emailIntro: "La vía más rápida: respondo desde este correo.",
     emailButton: "Escribir por email",
@@ -539,7 +526,7 @@ const es = {
       {
         q: "¿Qué tecnologías usas?",
         a: "Sobre todo Python, JavaScript y TypeScript, con Astro y React para la web, y bases de datos como MongoDB, Redis o Neo4j. El stack completo está en «Mi stack de trabajo».",
-        link: { label: "Ver mi stack", href: "#projects" },
+        link: { label: "Ver mi stack", href: "#stack" },
       },
       {
         q: "¿Cómo empezamos un proyecto?",
@@ -700,7 +687,6 @@ const en = {
     primaryCta: "View Projects",
     secondaryCta: "About Me",
     imageAlt: "Portrait of Jesús León",
-    holdHint: "Press and hold the background",
     motion: {
       label: "Animations",
       on: "on",
@@ -740,7 +726,7 @@ const en = {
         intro: "/whoami",
         difference: "What sets me apart from the competition",
       },
-      closingPhrase: "projects with more depth, more personality, and a thoughtfully designed experience.",
+      closingPhrase: "not having to choose between something that works well and something that looks good.",
       projectsCta: { label: "View my projects", href: "#projects" },
       accents: {
         strong: ["Jesús León Romero Atienza", "Software Engineering", "Big Data", "full-stack development", "databases", "software architecture", "systems programming", "graphic design", "work as part of a team", "a distinct identity", "several layers"],
@@ -769,7 +755,7 @@ const en = {
         "What sets me apart from the competition is how I connect technology with graphic design, business analysis, and finance.",
         "My experience in esports has taught me to work as part of a team, stay disciplined, and make decisions under pressure.",
         "Fashion, music, and social media influence my visual judgment and the way I communicate my projects.",
-        "This combination of disciplines helps me give each project a distinct identity, with several layers that reinforce one another. That lets me create solutions that work, express an identity, and connect with people. My difference from the competition lies in that mix of perspectives: projects with more depth, more personality, and a thoughtfully designed experience.",
+        "I think mixing all of this helps me give each project a distinct identity, since I can think about it in several layers at once: how it works, how it looks and what it says to the person using it. And for me that's the difference: not having to choose between something that works well and something that looks good.",
       ],
     },
     skillsTitle: "MY WORK STACK",
@@ -870,8 +856,8 @@ const en = {
       crop: { x: 181, y: 387, width: 1621, height: 445 },
     },
     note:
-      "A selection of the most relevant projects I have developed throughout my career as a technology engineer.",
-    noteStrong: ["most relevant projects", "technology engineer"],
+      "Machine learning models, a Java platform, a web app and a Python script. All of them with their code on GitHub.",
+    noteStrong: ["Machine learning", "code on GitHub"],
     moreLabel: "See more on GitHub",
     moreHref: "https://github.com/chiissuu",
     railNav: {
@@ -890,7 +876,7 @@ const en = {
         description:
           "Four experiments with Keras and TensorFlow, from a custom CNN to a pretrained VGG16. The chosen model scores 91% on Kaggle.",
         status: "",
-        metric: { value: "98.7%", label: "validation" },
+        metric: { value: "91%", label: "on Kaggle" },
         href: "https://github.com/chiissuu/cats-vs-dogs-cnn-transfer-learning",
       },
       {
@@ -1041,18 +1027,6 @@ const en = {
           art: "video",
           href: "/en/video-converters/",
         },
-        {
-          title: "Social media boosting tools",
-          status: "In development",
-          text:
-            "A collection of utilities to analyse and grow social media accounts, starting with Instagram. The logic and scripts will be connected little by little.",
-          tags: ["Social media", "Boosting", "Coming soon"],
-          cta: "Coming soon",
-          state: "building",
-          category: "Social media",
-          featured: true,
-          art: "social",
-        },
       ],
     },
   },
@@ -1070,7 +1044,7 @@ const en = {
         { text: "technical development", strong: true },
         { text: " and " },
         { text: "visual judgment", strong: true },
-        { text: " so your business gets both parts right: I automate processes and build commercial websites with a polished aesthetic." },
+        { text: ": I automate tasks you still do by hand and build your business's website, from the code to the design." },
       ],
       process: {
         title: "How I work",
@@ -1125,7 +1099,7 @@ const en = {
       height: 1145,
       crop: { x: 108, y: 333, width: 1804, height: 542 },
     },
-    text: "Open to collaborating, continuing to learn, and building digital products with technical and visual judgment.",
+    text: "If you have a project, an offer or a question about anything you've seen here, write to me.",
     directTitle: "Write to me directly",
     emailIntro: "The quickest way: I reply from this address.",
     emailButton: "Send an email",
@@ -1180,7 +1154,7 @@ const en = {
       {
         q: "What technologies do you use?",
         a: "Mostly Python, JavaScript and TypeScript, with Astro and React for the web, and databases such as MongoDB, Redis or Neo4j. The full stack is in \"My work stack\".",
-        link: { label: "See my stack", href: "#projects" },
+        link: { label: "See my stack", href: "#stack" },
       },
       {
         q: "How do we start a project?",

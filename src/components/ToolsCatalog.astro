@@ -45,7 +45,7 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
   <div class="tc-bar">
     <p class="tc-count">{countText}</p>
 
-    {(categories.length > 1 || hasFeatured) && (
+    {(categories.length > 1 || (hasFeatured && items.length > 1)) && (
       <div class="tc-chips" role="group" aria-label={copy.categoriesLabel}>
         {hasFeatured && (
           <button type="button" class="tc-chip is-on" data-value="__featured" aria-pressed="true">{copy.filterFeatured}</button>
@@ -86,7 +86,7 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
           </ul>
           <p class="tc-cta">
             <span>{item.cta}</span>
-            {item.href && <span class="tc-cta-arrow" aria-hidden="true">&#8594;</span>}
+            
           </p>
         </div>
       </li>

@@ -31,7 +31,6 @@ const { faq, closing } = t;
       {faq.items.map((item, index) => (
         <details class="fq-item">
           <summary>
-            <span class="fq-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <span class="fq-q">{item.q}</span>
             <span class="fq-icon" aria-hidden="true"></span>
           </summary>
@@ -45,7 +44,7 @@ const { faq, closing } = t;
                   target={/^https?:/.test(item.link.href) ? "_blank" : undefined}
                   rel={/^https?:/.test(item.link.href) ? "noopener noreferrer" : undefined}
                 >
-                  {item.link.label}<span aria-hidden="true">{/^https?:/.test(item.link.href) ? " \u2197" : " \u2192"}</span>
+                  {item.link.label}{/^https?:/.test(item.link.href) && <span aria-hidden="true"> &#8599;</span>}
                 </a>
               )}
             </div>
@@ -56,7 +55,7 @@ const { faq, closing } = t;
 
     <p class="fq-more">
       {faq.more.text}
-      <a class="fq-more-link" href={faq.more.href}>{faq.more.linkLabel}<span aria-hidden="true"> &#8594;</span></a>
+      <a class="fq-more-link" href={faq.more.href}>{faq.more.linkLabel}</a>
     </p>
 
     <footer class="fq-end">
@@ -115,11 +114,11 @@ const { faq, closing } = t;
     border-color: rgb(176 138 50 / 55%);
   }
 
-  /* The open question: gold edge on the left and a lighter sheet. */
+  /* The open question: gold border and a lighter sheet. */
   .fq-item.is-open {
     border-color: rgb(176 138 50 / 70%);
     background: rgb(255 255 255 / 82%);
-    box-shadow: inset 3px 0 0 #c19b3d, 0 10px 28px rgb(96 72 24 / 11%);
+    box-shadow: 0 10px 28px rgb(96 72 24 / 11%);
   }
 
   .fq-item summary {
@@ -139,14 +138,6 @@ const { faq, closing } = t;
   .fq-item summary:focus-visible {
     outline: 2px solid #7a5a12;
     outline-offset: 3px;
-  }
-
-  .fq-num {
-    flex: none;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.1em;
-    color: var(--theme-accent, #7a5a12);
   }
 
   .fq-q {
@@ -207,7 +198,7 @@ const { faq, closing } = t;
   }
 
   .fq-body-inner {
-    padding: 0 1.3rem 1.3rem calc(1.3rem + 0.74rem * 2 + 1rem);
+    padding: 0 1.3rem 1.3rem;
   }
 
   .fq-body-inner p {
