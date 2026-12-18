@@ -76,7 +76,9 @@ const otherLocales = Object.keys(alternates ?? {}).filter((l) => l !== lang);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontHref} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/assets/icons/logo-chiissuu.png`} type="image/png" />
+    <link rel="icon" href={`${base}/assets/icons/logo-chiissuu.png`} type="image/png" />
+    <link rel="apple-touch-icon" href={`${base}/assets/icons/apple-touch-icon.png`} />
+    <slot name="head" />
   </head>
   <body class={bodyClass}>
     <slot />

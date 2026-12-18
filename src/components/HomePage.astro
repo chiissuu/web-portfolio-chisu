@@ -21,6 +21,17 @@ interface Props {
 const { locale } = Astro.props as Props;
 const t = content[locale];
 const alternates = alternatesFor("/");
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Jesús León Romero",
+  alternateName: "chiissuu",
+  url: Astro.site?.href,
+  jobTitle: "Software Engineer",
+  description: t.seo.description,
+  knowsAbout: ["Software Engineering", "Data Science", "Machine Learning", "Web Development", "Graphic Design"],
+  sameAs: [t.contact.links.github, t.contact.links.linkedin, t.contact.links.linktree],
+};
 ---
 
 {/*
@@ -28,6 +39,8 @@ const alternates = alternatesFor("/");
   Contacto -> FAQ. The closing line lives inside FAQ.
 */}
 <Layout title={t.seo.title} description={t.seo.description} bodyClass="redesign redesign-home" lang={locale} alternates={alternates}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, "\\u003c")} />
+  <a class="skip-link" href="#about">{locale === "en" ? "Skip to content" : "Saltar al contenido"}</a>
   <HeroExperience t={t} locale={locale} alternates={alternates} />
   <main class="home-main">
     <AboutSection t={t} />
@@ -48,5 +61,27 @@ const alternates = alternatesFor("/");
      pale line crossing the page and the sidebar glass; dark makes it vanish. */
   body.redesign-home {
     background: var(--section-dark-start);
+  }
+
+  /* First stop for the Tab key; off screen until it has focus. */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 50%;
+    z-index: 10000;
+    padding: 0.65rem 1.1rem;
+    border: 1px solid #efd683;
+    border-radius: 999px;
+    background: #0b0904;
+    color: #f3e6c4;
+    font: 600 0.9rem var(--font-body);
+    text-decoration: none;
+    transform: translate(-50%, -250%);
+  }
+
+  .skip-link:focus-visible {
+    outline: 2px solid #efd683;
+    outline-offset: 2px;
+    transform: translate(-50%, 0);
   }
 </style>
