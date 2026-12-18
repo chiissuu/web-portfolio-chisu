@@ -45,7 +45,7 @@ Inventario completo de `src/` + configuración. Las bibliotecas instaladas y el 
 | [src/lib/content-types.ts](../../../src/lib/content-types.ts) | Contratos de datos y props por componente |
 | [src/lib/forms/types.ts](../../../src/lib/forms/types.ts) | Datos de ambos formularios y estado/resultado |
 | [src/lib/forms/validate.ts](../../../src/lib/forms/validate.ts) | Validadores de campos y email |
-| [src/lib/heroFluid.ts](../../../src/lib/heroFluid.ts) | Efecto del ratón sobre el fondo del Hero: WebGL2 sin dependencias, ver [[Hero-y-Sidebar]] |
+| [src/lib/heroRays.ts](../../../src/lib/heroRays.ts) | Rayos de luz del fondo del Hero: shader God Rays de Paper Shaders con montaje propio, ver [[Comandos-y-Pruebas]] |
 | [src/lib/paths.js](../../../src/lib/paths.js) | Prefijo de `BASE_URL` para enlaces internos |
 | [src/lib/videoConverter/constants.ts](../../../src/lib/videoConverter/constants.ts) | Límites, extensiones, bitrates y directorio FFmpeg |
 | [src/lib/videoConverter/ffmpegClient.ts](../../../src/lib/videoConverter/ffmpegClient.ts) | Carga de Worker, conversión, cancelación y FS virtual |

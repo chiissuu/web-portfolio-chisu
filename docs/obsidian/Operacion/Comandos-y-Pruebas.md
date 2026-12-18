@@ -967,3 +967,37 @@ El PDF está en `public/assets/cv/CV-Jesus-Leon-Romero.pdf` y se abre en otra pe
 - **Ya pasaba antes del CV:** la barra se sale de la pantalla a 900×600, 900×700, 1024×640, 1280×650 y 1366×657. Pendiente de arreglar.
 - **Verificado:** `check` y `build` sin errores; el PDF responde 200; menú del móvil sin desbordes de 320×568 a 768×1024.
 - **Sin verificar:** abrir el PDF en un teléfono real.
+
+## Rayos en el Hero y barra inferior unificada (17 de diciembre de 2026)
+
+- **Fondo del Hero, de prueba:** rayos de luz dorados (shader *God Rays* de `@paper-design/shaders` 0.0.84, Apache 2.0) en lugar de la imagen con efecto de agua. Código en `src/lib/heroRays.ts`; colores, fuerza y velocidad están arriba del archivo (`COLORS`, `LOOK`, `SPEED`). Se carga aparte (32 KB), dibuja a 30 fps, para fuera de pantalla y con animaciones apagadas pinta un solo fotograma. Sin WebGL2 queda un degradado dorado.
+- **No se usa el `ShaderMount` de Paper** porque inyecta un `<style>` que la CSP bloquea; el montaje es propio.
+- **Aprobado el mismo día:** se borraron `heroFluid.ts`, el aviso «Mantén pulsado el fondo» (`holdHint`) y la imagen de fondo móvil. La de escritorio se queda porque la usa `scripts/generate-about-veins.mjs`. Copias en `backups/pre-borrar-agua-2026-12-17/`.
+- **Barra inferior (hasta 899 px):** los tres o cuatro botones pasan a ir sobre una sola franja difuminada con filo dorado (`.hx-topbar::before`).
+- **Comprobado:** `check` sin errores, `build`, CSP en `preview` sin errores de consola, 30 fps visible y 0 fuera del Hero, barra a 320, 375 y 768 px, oculta con el menú abierto, el pie no queda tapado. **Sin comprobar:** móvil real y Safari.
+
+## Dock inferior con anillo de progreso (17 de diciembre de 2026)
+
+- **Hasta 899 px** la barra es una cápsula centrada, solo del ancho de sus botones (a lo ancho quedaba un 70 % vacía en tableta). El logo entra al salir del Hero.
+- **La llave del menú** sigue siendo un elemento aparte: se coloca sobre el último hueco con `--hx-dock-w`, que el script iguala al ancho de la cápsula. Con el menú abierto vuelve a la esquina.
+- **Anillo de progreso** alrededor de la llave (`--hx-progress`, `conic-gradient`).
+- **Dos arreglos del Hero:** en pantallas de menos de 640 px de alto la pila sube (el Hero tiene `min-height: 640px` y el párrafo quedaba tapado), y los chips se ocultan (`.hx-no-chips`) solo si chocarían con las tarjetas de cifras.
+- **Comprobado** de 320×568 a 820×1180: llave centrada en el anillo, la cápsula cabe, sin solapes, párrafo por encima del dock, abrir y cerrar el menú.
+
+## Limpieza anti AI slop y criterios de Awwwards (17 de diciembre de 2026)
+
+- Fuera: numeración decorativa (FAQ, Servicios, Proyectos, Sobre mí), flechas en enlaces internos, franjas laterales de color, puntos de "online" en los chips, icono de destellos, luces en la rejilla de Servicios y el recuadro dentro de las tarjetas de Servicios.
+- Tarjetas del Hero y pills de Proyectos sin backdrop-filter. El dock lo conserva.
+- Textos reescritos en ES y EN: intro de Proyectos, descripción de Servicios y texto de Contacto.
+- Imágenes pesadas recomprimidas (portada de 1,9 MB a 0,8 MB). El retrato del Hero es ahora profile-cutout-alt.webp: al cambiar la foto, sustituir ese archivo.
+- Añadidos: skip link, nombre en el H1 (.hx-title-name, oculto visualmente), JSON-LD Person en HomePage.astro y apple-touch-icon.
+- Al añadir imágenes grandes, exportarlas en WebP calidad ~84 antes de meterlas en public/.
+
+## Transición del Hero: se mantiene la original (18 de diciembre de 2026)
+
+- Se probaron en la web real siete alternativas a la animación original (la que lleva los elementos del Hero hasta la barra lateral): haz de luz, polvo de oro, inmersión, carta de jugador, persianas de oro, puerta 3D y escáner. Ninguna convenció y se decidió quedarse con la original.
+- Copia de la animación original y de la versión "haz de luz" en `backups/animaciones-hero/` (carpeta local, no está en git); el LEEME explica cómo restaurarlas.
+- Los prototipos se borraron del código. Si se retoma la idea: el Hero se construye en `buildScrollTimeline()` de HeroExperience.astro, y la barra lateral empieza con opacidad 0 y solo la hace visible el guion de scroll.
+- Los atributos data-morph-source siguen siendo los selectores de la animación.
+- En ventanas bajas la barra lateral se ajusta con `data-fit` (1: sin frase, 2: sin cifras, 3: compacta).
+
