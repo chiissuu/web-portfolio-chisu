@@ -5,7 +5,7 @@ import RollLink from "./RollLink.astro";
 // `stroke="currentColor"` by default, which is why the icons never set an
 // explicit color: they inherit whatever the parent `<a>` sets (light/dark/
 // active box text color — see `.hx-compact-vertical-nav a` below).
-import { House, UserRound, Mail, FolderKanban, BriefcaseBusiness, Wrench, CircleHelp, Sparkles, Crosshair, FileText } from "lucide-astro";
+import { House, UserRound, Mail, FolderKanban, BriefcaseBusiness, Wrench, CircleHelp, Play, Crosshair, FileText } from "lucide-astro";
 import type { HeroExperienceContent } from "../lib/content-types";
 import type { Locale } from "../lib/i18n";
 
@@ -70,12 +70,12 @@ const sidebarNavItems = [
   { navId: "faq", label: t.nav.faq, icon: CircleHelp, href: "#faq", morphIndex: null as number | null },
 ];
 
-// Placeholder cutout — swap public/assets/images/profile-cutout-alt.png for
+// Placeholder cutout — swap public/assets/images/profile-cutout-alt.webp for
 // the final professional portrait when it's ready. No code change needed.
 // It's a low-resolution placeholder on purpose; we don't run any filter
 // (sharpen/saturate/etc.) to try to disguise that — only the deliberate
 // scroll-driven blur (see --portrait-blur) touches this image.
-const portraitSrc = `${base}/assets/images/profile-cutout-alt.png`;
+const portraitSrc = `${base}/assets/images/profile-cutout-alt.webp`;
 const cvHref = `${base}${t.contact.links.cv}`;
 
 // `displayWordmark` ("CHISU") is the giant decorative hero mark's
@@ -166,11 +166,12 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         </nav>
 
         <div class="hx-portrait">
-          <img src={portraitSrc} alt={t.hero.imageAlt} />
+          <img src={portraitSrc} alt={t.hero.imageAlt} width="441" height="566" fetchpriority="high" />
         </div>
 
         <div class="hx-foreground" id="hx-foreground">
           <h1 class="hx-title-block">
+            <span class="hx-title-name">Jesús León, </span>
             <span class="hx-title-mask"><span class="hx-title-line">{t.hero.title[0]}</span></span>
             <span class="hx-title-mask"><span class="hx-title-line hx-title-highlight"><mark>{t.hero.title[1]}</mark></span></span>
             <span class="hx-title-mask"><span class="hx-title-line">{t.hero.title[2]}</span></span>
@@ -191,7 +192,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
             <div class="hx-chip-card hx-frosted-card">
               {t.hero.chips.map((chip) => (
                 <span class="hx-chip">
-                  <i aria-hidden="true"></i>
                   {chip}
                 </span>
               ))}
@@ -208,7 +208,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
         <!-- Touch screens only: says that pressing and holding moves the
              background (shown by the script once the effect is ready). -->
-        <p class="hx-hold-hint" id="hx-hold-hint" aria-hidden="true">{t.hero.holdHint}</p>
       </div>
     </div>
 
@@ -373,7 +372,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       aria-label={t.hero.motion.aria}
       title={t.hero.motion.aria}
     >
-      <span class="hx-motion-icon" aria-hidden="true"><Sparkles size={14} /></span>
+      <span class="hx-motion-icon" aria-hidden="true"><Play size={13} /></span>
       <span class="hx-motion-label">{t.hero.motion.label}:</span>
       <span class="hx-motion-state">{t.hero.motion.on}</span>
       <span class="hx-motion-track" aria-hidden="true"><i></i></span>
@@ -665,33 +664,13 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     position: absolute;
     inset: 0;
     z-index: 0;
-    /* Solid fallback underneath the image below (shows through if the
-       image is still loading, fails to load, or doesn't fully cover a
-       given viewport) — matches `--section-dark-start`, the exact color
-       AboutSection's own dark gradient begins at, so the gold-to-black
-       crossfade (see the script block below) never risks revealing a
-       beige/light flash underneath the background image. */
-    background: var(--section-dark-start);
-    /* Hero background art: untouched PNG, no recompression/format
-       conversion. Root-relative path, matching how every other
-       `public/assets/...` asset in this component is already referenced. */
-    background-image: url(/assets/images/hero-background-gold-alternative.webp);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    /* The Hero's background is the light-rays canvas (src/lib/heroRays.ts),
+       added inside this element. This gradient is what shows until it is
+       drawn, and all there is without WebGL2; the solid color underneath is
+       `--section-dark-start`, the one AboutSection begins at. */
+    background-color: var(--section-dark-start);
+    background-image: radial-gradient(120% 90% at 50% 16%, #a8892f 0%, #5c4712 38%, #1b1406 72%, #0b0904 100%);
     pointer-events: none;
-  }
-
-  /* Phones and tablets held upright: the desktop background is a wide picture
-     (2048x1172) and "cover" on a tall screen keeps only its middle 26%, the
-     part of vertical rays without the swirls, which reads flat. This version
-     is the same picture, its middle 62% fitted to a tall frame (780x1688), so
-     the light from the top, the swirls on the right and the loop at the bottom
-     all show. No pointer on a touch screen, so no water effect either way. */
-  @media (max-width: 899px) and (orientation: portrait) {
-    .hx-pin-fade {
-      background-image: url(/assets/images/hero-background-gold-mobile.webp);
-    }
   }
 
   .hx-glow {
@@ -848,6 +827,17 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       0 8px 24px rgb(35 20 0 / 18%);
   }
 
+  /* Read by screen readers and search engines only: without it the page's
+     h1 is the three roles and never says whose portfolio this is. */
+  .hx-title-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .hx-title-mask {
     display: block;
     overflow: hidden;
@@ -941,13 +931,11 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
   .hx-frosted-card {
     background: linear-gradient(
       145deg,
-      var(--hx-ui-dark-glass),
-      rgb(42 28 9 / 64%)
+      rgb(27 20 7 / 90%),
+      rgb(42 28 9 / 86%)
     );
     border: 1px solid var(--hx-ui-gold-line);
     border-radius: 8px;
-    backdrop-filter: blur(14px) saturate(115%);
-    -webkit-backdrop-filter: blur(14px) saturate(115%);
     box-shadow:
       0 18px 42px var(--hx-ui-shadow),
       inset 0 1px 0 rgb(255 242 207 / 12%);
@@ -1228,6 +1216,23 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
      it is simply shown. */
   :global(html[data-motion="off"]) .hx-compact-sidebar.is-active {
     opacity: 1;
+  }
+
+  /* Short windows: when the column does not fit even scaled down, the script
+     at the end of this file sets `data-fit` and it gives things up in order:
+     the summary line, then the two figures, then some size. */
+  .hx-compact-sidebar[data-fit] .hx-compact-tagline {
+    display: none;
+  }
+
+  .hx-compact-sidebar:is([data-fit="2"], [data-fit="3"]) .hx-sidebar-metrics {
+    display: none;
+  }
+
+  .hx-compact-sidebar[data-fit="3"] {
+    --u: 0.54rem;
+    gap: 0.3rem;
+    padding-block: 0.35rem;
   }
 
   /* --- Animations on/off button ----------------------------------------- */
@@ -2721,7 +2726,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       align-items: center;
       gap: 1rem;
       box-sizing: border-box;
-      /* Room for the bar and, above it, the press-and-hold hint. */
+      /* Room for the bottom bar. */
       padding: 0 var(--hx-gutter) calc(5.1rem + env(safe-area-inset-bottom, 0px));
     }
 
@@ -3888,71 +3893,158 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     outline-offset: 3px;
   }
 
-  /* --- Press and hold (touch screens) --------------------------------------- */
-  @media (hover: none) and (pointer: coarse) {
-    /* A long press must move the background, not select text or open the
-       picture's menu. */
-    .hx-pin {
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-  }
-
-  .hx-hold-hint {
-    display: none;
-  }
-
-  .hx-hold-hint:global(.is-shown) {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-    z-index: 4;
-    display: block;
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
-    text-align: center;
-    text-transform: uppercase;
-    color: #efd683;
-    text-shadow: 0 1px 6px rgb(0 0 0 / 80%);
-    pointer-events: none;
-  }
-
-  .hx-hold-hint:global(.is-shown)::before {
-    content: "";
-    display: inline-block;
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-inline-end: 0.45rem;
-    border-radius: 50%;
-    background: currentColor;
-    animation: hx-hold-pulse 1.6s ease-in-out infinite;
-  }
-
-  @keyframes hx-hold-pulse {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: scale(0.8);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.15);
-    }
-  }
-
+  /* --- The bottom dock (17 Dec 2026) ----------------------------------------
+     The mark, the two controls and the menu key sit together in a centred
+     frosted capsule that is only as wide as they are (spread over the whole
+     width, a tablet was 70% empty bar). The key is a separate fixed element:
+     it is placed over the capsule's last slot from --hx-dock-w, which the
+     script keeps equal to the capsule's width, also while the mark slides in.
+     Around the key, a ring fills with the reading progress (--hx-progress). */
   @media (max-width: 899px) {
-    .hx-hold-hint:global(.is-shown) {
-      bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px));
+    .hx-topbar {
+      left: 0;
+      right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+      width: fit-content;
+      height: 54px;
+      margin-inline: auto;
+      padding: 0 4px 0 7px;
+      pointer-events: auto;
+      border-radius: 999px;
+      background: rgb(10 8 4 / 72%);
+      box-shadow:
+        inset 0 0 0 1px rgb(224 197 139 / 45%),
+        0 10px 26px rgb(0 0 0 / 45%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      backdrop-filter: blur(16px) saturate(140%);
+    }
+
+    .hx-topbar > .hx-top-sp,
+    .hx-topbar .hx-top-tools > .hx-top-sp {
+      flex: none;
+      width: 8px;
+      min-width: 0;
+    }
+
+    .hx-topbar > .hx-top-sp.hx-top-sp--a {
+      width: 0;
+    }
+
+    .hx-topbar.is-past-hero > .hx-top-sp.hx-top-sp--a {
+      width: 8px;
+    }
+
+    :global(html:not([data-motion="off"])) .hx-topbar > .hx-top-sp.hx-top-sp--a {
+      transition: width 0.6s cubic-bezier(0.3, 0.6, 0.2, 1);
+    }
+
+    /* The ring: a dim track, gold up to the progress. */
+    .hx-topbar > .hx-top-end {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: conic-gradient(#f3da8a calc(var(--hx-progress, 0) * 1turn), rgb(224 197 139 / 18%) 0);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    }
+
+    /* Inside the capsule the controls lose their own rim: one border is enough. */
+    :global(html:has(#hx-pin)) .hx-topbar .hx-top-tools .hx-lang,
+    :global(html:has(#hx-pin)) .hx-topbar .hx-top-tools .hx-motion,
+    :global(html:has(#hx-pin)) .hx-topbar .hx-top-mark {
+      border: 0;
+      border-radius: 999px;
+      clip-path: none;
+      background: rgb(255 255 255 / 7%);
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :global(html:has(#hx-pin)) .hx-topbar .hx-top-tools .hx-lang::before,
+    :global(html:has(#hx-pin)) .hx-topbar .hx-top-tools .hx-motion::before,
+    :global(html:has(#hx-pin)) .hx-topbar .hx-top-mark::before {
+      display: none;
+    }
+
+    /* The key, centred in the ring, with a shallower edge so it fits inside. */
+    .hx-mobile-toggle {
+      right: calc((100% - var(--hx-dock-w, 222px)) / 2 + 9px);
+      bottom: calc(21px + env(safe-area-inset-bottom, 0px));
+      box-shadow:
+        inset 0 2px 2px rgb(255 255 255 / 70%),
+        inset 0 -3px 5px rgb(92 62 12 / 45%),
+        0 2px 0 #4a3610;
+    }
+
+    .hx-mobile-toggle:active {
+      transform: translateY(1px);
+      box-shadow:
+        inset 0 3px 6px rgb(60 40 5 / 45%),
+        0 1px 0 #4a3610;
+    }
+
+    /* Open, it is the drawer's close button, in the drawer's corner. */
+    :global(html.hx-mobile-nav-open) .hx-mobile-toggle {
+      right: 1rem;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hx-motion-toast {
+      left: 0;
+      right: 0;
+      bottom: calc(12px + 54px + 0.6rem + env(safe-area-inset-bottom, 0px));
+      width: fit-content;
+      margin-inline: auto;
+    }
+
+    /* Set by the script when a trait pill would sit on a figure card. */
+    .hx-pin:global(.hx-no-chips) .hx-aside-right {
+      display: none;
     }
   }
 
   @media (min-width: 641px) and (max-width: 899px) {
-    .hx-hold-hint:global(.is-shown) {
-      bottom: calc(4.7rem + env(safe-area-inset-bottom, 0px));
+    .hx-topbar {
+      left: 0;
+      right: 0;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      height: 62px;
+    }
+
+    .hx-topbar > .hx-top-end {
+      width: 54px;
+      height: 54px;
+    }
+
+    .hx-mobile-toggle {
+      right: calc((100% - var(--hx-dock-w, 260px)) / 2 + 9px);
+      bottom: calc(27px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html.hx-mobile-nav-open) .hx-mobile-toggle {
+      right: 2rem;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hx-motion-toast {
+      right: 0;
+      bottom: calc(18px + 62px + 0.6rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  /* The Hero is never shorter than 640px, so on a lower screen its last pixels
+     are below the fold: the stack goes up by that much to stay over the dock. */
+  @media (max-width: 640px) and (min-height: 540px) and (max-height: 639px) {
+    .hx-foreground {
+      padding-bottom: calc(4.9rem + 640px - 100svh + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 899px) and (min-height: 540px) and (max-height: 639px) {
+    .hx-foreground {
+      padding-bottom: calc(6.2rem + 640px - 100svh + env(safe-area-inset-bottom, 0px));
     }
   }
 </style>
@@ -3960,7 +4052,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
-  import { createHeroFluid } from "../lib/heroFluid";
 
   // Bundled with the `gsap` package already installed via `npm install` —
   // not an additional dependency.
@@ -5198,48 +5289,24 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     document.addEventListener("astro:before-swap", () => ctx.revert());
   }
 
-  // Pointer "liquid smear" over the background art only (the title, texts and
-  // wordmark are not distorted). A separate layer inside
-  // `.hx-pin-fade` (so it fades/desaturates with it on scroll); it does not
-  // touch the timeline, the morph or any animated element. No-op without a
-  // fine pointer, with reduced motion, or without WebGL2.
+  // Light rays behind the Hero. A layer inside `.hx-pin-fade`, so it fades and
+  // desaturates with it on scroll; loaded on its own, after the rest.
   {
     const pinFadeEl = document.getElementById("hx-pin-fade");
     if (pinFadeEl) {
-      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      // On touch screens the same effect is driven by pressing and holding
-      // the Hero; a short hint says so until it has been tried once.
-      const HOLD_HINT_KEY = "chiissuu:hold-hint";
-      const hint = document.getElementById("hx-hold-hint");
-      const hideHint = () => hint?.classList.remove("is-shown");
-      const holdArea = document.getElementById("hx-pin");
-      const fluid = createHeroFluid(pinFadeEl, `${base}/assets/images/hero-background-gold-alternative.webp`, {
-        // Upright phones and tablets show their own background (see the CSS).
-        tallImageUrl: `${base}/assets/images/hero-background-gold-mobile.webp`,
-        tallQuery: "(max-width: 899px) and (orientation: portrait)",
-        holdArea,
-        onHoldReady() {
-          let used = false;
-          try {
-            used = localStorage.getItem(HOLD_HINT_KEY) === "done";
-          } catch {
-            // storage blocked: the hint simply shows again next time
-          }
-          if (used || window.scrollY > 40) return;
-          hint?.classList.add("is-shown");
-          window.addEventListener("scroll", hideHint, { once: true, passive: true });
-          window.setTimeout(hideHint, 9000);
-        },
-        onHold() {
-          hideHint();
-          try {
-            localStorage.setItem(HOLD_HINT_KEY, "done");
-          } catch {
-            // nothing else depends on it
-          }
-        },
+      let rays: { destroy(): void } | null = null;
+      let left = false;
+      import("../lib/heroRays")
+        .then(({ createHeroRays }) => {
+          if (!left) rays = createHeroRays(pinFadeEl);
+        })
+        .catch(() => {
+          // the gradient underneath stays
+        });
+      document.addEventListener("astro:before-swap", () => {
+        left = true;
+        rays?.destroy();
       });
-      document.addEventListener("astro:before-swap", () => fluid?.destroy());
     }
   }
 </script>
@@ -5274,29 +5341,78 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     ).observe(heroWrap);
   }
 
-  // The mark only shows if it fits: its width (6.3rem, as in the CSS) plus the
-  // two pills and the menu key's slot, with at least 10px between the four.
-  // Measured, not a fixed screen width, so it also follows the font size of
-  // the system and the language (the pills can change width). Below that the
-  // row keeps just the three buttons.
+  // The dock. Its width places the menu key (a separate fixed element); the
+  // mark only joins if the capsule still fits on the screen with it, measured
+  // because the pills change width with the language and the system font.
   if (topbar && "ResizeObserver" in window) {
     const lang = topbar.querySelector<HTMLElement>(".hx-lang-top");
     const motion = topbar.querySelector<HTMLElement>(".hx-motion-top");
     const end = topbar.querySelector<HTMLElement>(".hx-top-end");
-    const MIN_GAP = 10;
+    const root = document.documentElement;
     const fitMark = () => {
       if (!lang || !motion || !end) return;
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const need =
-        6.3 * rem +
-        lang.getBoundingClientRect().width +
-        motion.getBoundingClientRect().width +
-        end.getBoundingClientRect().width +
-        3 * MIN_GAP;
-      topbar.classList.toggle("no-mark", topbar.clientWidth < need);
+      const rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+      const mark = (window.matchMedia("(min-width: 641px)").matches ? 7.6 : 6.3) * rem;
+      // Three 8px gaps, 11px of padding and at least 8px to each screen edge.
+      const need = mark + lang.offsetWidth + motion.offsetWidth + end.offsetWidth + 24 + 11 + 16;
+      topbar.classList.toggle("no-mark", root.clientWidth < need);
     };
-    new ResizeObserver(fitMark).observe(topbar);
+    new ResizeObserver(() => {
+      fitMark();
+      if (topbar.offsetWidth) root.style.setProperty("--hx-dock-w", `${topbar.offsetWidth}px`);
+    }).observe(topbar, { box: "border-box" });
+    window.addEventListener("resize", fitMark);
     fitMark();
+  }
+
+  // Reading progress, drawn as the ring around the menu key.
+  if (topbar) {
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      topbar.style.setProperty("--hx-progress", p.toFixed(4));
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(paint);
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    paint();
+  }
+
+  // Phones and tablets: if the stack at the bottom of the Hero has climbed far
+  // enough for a trait pill to touch a figure card, the pills go. Measured with
+  // offsets, which ignore the transforms of the entrance animation.
+  const heroPin = document.getElementById("hx-pin");
+  if (heroPin && "ResizeObserver" in window) {
+    const box = (el: HTMLElement) => {
+      let x = 0;
+      let y = 0;
+      for (let node: HTMLElement | null = el; node && node !== heroPin; node = node.offsetParent as HTMLElement | null) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+      }
+      return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight };
+    };
+    const fitChips = () => {
+      heroPin.classList.remove("hx-no-chips");
+      if (!window.matchMedia("(max-width: 899px)").matches) return;
+      const cards = Array.from(heroPin.querySelectorAll<HTMLElement>(".hx-metric-card"))
+        .filter((el) => el.offsetWidth > 0)
+        .map(box);
+      const hit = Array.from(heroPin.querySelectorAll<HTMLElement>(".hx-chip")).some((chip) => {
+        if (!chip.offsetWidth) return false;
+        const c = box(chip);
+        return cards.some((k) => c.left < k.right + 4 && c.right > k.left - 4 && c.top < k.bottom + 4 && c.bottom > k.top - 4);
+      });
+      heroPin.classList.toggle("hx-no-chips", hit);
+    };
+    new ResizeObserver(fitChips).observe(heroPin);
+    document.fonts?.ready.then(fitChips);
   }
 
   const MOTION_KEY = "chiissuu:motion";
@@ -5341,4 +5457,22 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     requestAnimationFrame(() => toast.classList.add("is-shown"));
     window.setTimeout(() => toast.classList.remove("is-shown"), 2600);
   })();
+</script>
+
+<script>
+  // Desktop sidebar: see `[data-fit]` in the styles above.
+  const sidebar = document.getElementById("hx-compact-sidebar");
+  if (sidebar) {
+    const fit = () => {
+      sidebar.removeAttribute("data-fit");
+      if (window.matchMedia("(max-width: 899px)").matches) return;
+      for (let step = 1; step <= 3 && sidebar.scrollHeight > sidebar.clientHeight + 1; step++) {
+        sidebar.dataset.fit = String(step);
+      }
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    window.addEventListener("load", fit);
+    window.addEventListener("resize", fit);
+  }
 </script>

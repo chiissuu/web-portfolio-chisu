@@ -19,6 +19,7 @@
     "@ffmpeg/core": "^0.12.6",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
+    "@paper-design/shaders": "0.0.84",
     "astro": "^7.3.5",
     "gsap": "^3.12.5",
     "lucide-astro": "^0.469.0",
