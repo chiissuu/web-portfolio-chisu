@@ -61,7 +61,7 @@ Excepción local de About a ≥1200px: centra `.ab-body` entre el borde visible 
 
 ## Fuentes
 
-Remotas (Google Fonts): Space Grotesk, Archivo Black, Inter Tight, Inter, JetBrains Mono. Texto editorial (`--font-editorial`): Inter, ya cargada desde Google Fonts. PP Neue Montreal se retiró el 4 de noviembre de 2026 (su versión gratuita es solo de uso personal); no queda ninguna fuente local.
+Propias, sin peticiones a terceros (desde el 22 de diciembre de 2026): Space Grotesk, Archivo Black, Inter Tight, Inter, JetBrains Mono. Los archivos están en `public/assets/fonts/` (subconjuntos latin y latin-ext de Google Fonts, licencia SIL OFL) y sus reglas en [fonts.css](../../src/styles/fonts.css); para añadir un peso o una familia hay que añadir su archivo y su regla. Texto editorial (`--font-editorial`): Inter. PP Neue Montreal se retiró el 4 de noviembre de 2026 (su versión gratuita es solo de uso personal).
 
 Excepción de About: su biografía usa Inter, con pesos reales 400, 500 y 600 ya disponibles, para diferenciar cuerpo y énfasis. Las demás secciones conservan `--font-editorial`.
 
@@ -80,7 +80,7 @@ La prueba de Milesdane Trial se retiró del render el 2026-10-23 para unificar l
 | ≥900px, cualquier altura | Además (29 de octubre) el interior del sidebar usa la unidad `--u` = `clamp(0.62rem, 1.82svh, 1rem)`: 1rem en ventanas de ≥~880px de alto (igual que antes) y proporcionalmente menos en ventanas más bajas o con zoom, para que quepa sin barra |
 | ≤899px | Menú móvil; sidebar y nav superior ocultos; About y categorías del stack se apilan |
 | 641–899px | Reglas de retrato normal/estático que **no sobreviven al build** — ver hallazgo abajo |
-| ≤900px | Proyectos, artículos de Servicios y catálogo de Tools a una columna; Servicios/Tools se apila |
+| ≤900px | Proyectos, artículos de Servicios y panel de Tools a una columna; Servicios/Tools se apila |
 | ≤1100px | Contacto: formulario y canales directos pasan de dos columnas a una |
 | ≤700px | Lista de SimpleNav oculta; FAQ y formularios a una columna |
 | ≤640px | Hero móvil específico; listas del stack de About con dos columnas |

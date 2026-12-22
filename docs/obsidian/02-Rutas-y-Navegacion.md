@@ -9,12 +9,12 @@ fuente: [src/pages]
 
 ## Las rutas (actualizado el 18 de diciembre de 2026)
 
-La portada es ligera a propósito: **ninguna herramienta carga su código en `/`**. Cada una vive en su propia página bajo `/tools/` y solo allí se descarga su motor (ffmpeg, ONNX Runtime, modelos). `/tools/` es el índice con todas; la portada solo muestra una vista previa de las destacadas con el enlace «Ver todas las tools». (Desde el 29 de octubre de 2026 y hasta el 18 de diciembre no existía `/tools/`: el conversor estaba en `/video-converters/`.) `/servicios/` sigue sin existir.
+La portada es ligera a propósito: **ninguna herramienta carga su código en `/`**. Cada una vive en su propia página bajo `/tools/` y solo allí se descarga su motor (ffmpeg, ONNX Runtime, modelos). `/tools/` es el índice con todas; la portada solo muestra un panel con todas en miniatura y el botón «Abrir todas las tools». (Desde el 29 de octubre de 2026 y hasta el 18 de diciembre no existía `/tools/`: el conversor estaba en `/video-converters/`.) `/servicios/` sigue sin existir.
 
 | Ruta | Archivo bajo `src/pages/` | Estructura |
 |---|---|---|
 | `/` | [index.astro](../../src/pages/index.astro) | Layout + Hero + main con About, Proyectos, Servicios, Tools, Contacto y FAQ |
-| `/tools/` | [tools/index.astro](../../src/pages/tools/index.astro) | Layout + SimpleNav + ToolsIndexPageContent (catálogo con todas las herramientas, filtro «Todas / categorías»; solo HTML) |
+| `/tools/` | [tools/index.astro](../../src/pages/tools/index.astro) | Layout + SimpleNav + ToolsIndexPageContent (todas las herramientas en filas por grupo; solo HTML y CSS) |
 | `/tools/video-converter/` | [tools/video-converter/index.astro](../../src/pages/tools/video-converter/index.astro) | Layout + SimpleNav + VideoConverterPageContent + isla React |
 | `/tools/background-remover/` | [tools/background-remover/index.astro](../../src/pages/tools/background-remover/index.astro) | Layout + SimpleNav + BackgroundRemoverPageContent + isla React |
 
