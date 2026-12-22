@@ -13,6 +13,8 @@ interface DropZoneProps {
   accept?: string;
   /** A file of ours to try the tool with, under public/assets/examples/. */
   example?: { src: string; name: string };
+  /** Take every file at once, calling `onFileSelected` for each. */
+  multiple?: boolean;
 }
 
 export default function DropZone({
@@ -21,6 +23,7 @@ export default function DropZone({
   disabled = false,
   accept = FILE_INPUT_ACCEPT,
   example,
+  multiple = false,
 }: DropZoneProps) {
   const inputId = useId();
   const [isDragActive, setIsDragActive] = useState(false);
@@ -30,14 +33,19 @@ export default function DropZone({
   useEffect(() => {
     if (!copy.paste || disabled) return;
     const handlePaste = (event: ClipboardEvent) => {
-      const file = event.clipboardData?.files?.[0];
-      if (!file) return;
+      const files = Array.from(event.clipboardData?.files ?? []);
+      if (!files.length) return;
       event.preventDefault();
-      onFileSelected(file);
+      files.slice(0, multiple ? files.length : 1).forEach(onFileSelected);
     };
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
-  }, [copy.paste, disabled, onFileSelected]);
+  }, [copy.paste, disabled, multiple, onFileSelected]);
+
+  const take = (list: FileList | null) => {
+    const files = Array.from(list ?? []);
+    files.slice(0, multiple ? files.length : 1).forEach(onFileSelected);
+  };
 
   // Only downloaded when asked for, and then treated like a file of the visitor.
   const handleExample = async () => {
@@ -68,15 +76,13 @@ export default function DropZone({
     event.preventDefault();
     setIsDragActive(false);
     if (disabled) return;
-    const file = event.dataTransfer.files?.[0];
-    if (file) onFileSelected(file);
+    take(event.dataTransfer.files);
   };
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    take(event.target.files);
     // Reset so selecting the exact same file again still fires `onChange`.
     event.target.value = "";
-    if (file) onFileSelected(file);
   };
 
   return (
@@ -100,6 +106,7 @@ export default function DropZone({
             className={styles.hiddenFileInput}
             type="file"
             accept={accept}
+            multiple={multiple}
             disabled={disabled}
             onChange={handleInputChange}
           />

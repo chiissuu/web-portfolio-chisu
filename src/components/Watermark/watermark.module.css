@@ -1,0 +1,82 @@
+/* The picture takes the room, the controls stay next to it. */
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.4rem;
+}
+
+.editor > :first-child {
+  flex: 3 1 20rem;
+}
+
+.editor > :last-child {
+  flex: 2 1 15rem;
+}
+
+.preview {
+  display: block;
+  align-self: center;
+  max-width: 100%;
+  max-height: clamp(16rem, calc(100svh - 24rem), 34rem);
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.thumb {
+  position: relative;
+  display: inline-flex;
+}
+
+.thumb > button:first-child {
+  padding: 0;
+  border: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+
+.thumb > button[aria-pressed="true"] {
+  border-color: #c19b3d;
+}
+
+.thumb img {
+  display: block;
+  width: 3.4rem;
+  height: 3.4rem;
+  object-fit: cover;
+}
+
+.remove {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: #16130c;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.add {
+  padding: 0.5rem 0.8rem;
+  border: 1.5px dashed var(--color-border);
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.add:hover,
+.add:focus-within {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
