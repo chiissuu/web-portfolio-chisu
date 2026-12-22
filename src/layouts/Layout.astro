@@ -1,4 +1,7 @@
 ---
+// The site's fonts, served from its own domain.
+import "../styles/fonts.css";
+
 interface Props {
   title: string;
   description?: string;
@@ -22,9 +25,6 @@ const {
   alternates,
   shareCard,
 } = Astro.props as Props;
-
-const fontHref =
-  "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Archivo+Black&family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap";
 
 // Absolute URLs for the canonical and the share card need `site` (set in
 // astro.config.mjs); without it they are simply left out.
@@ -79,9 +79,6 @@ const otherLocales = Object.keys(alternates ?? {}).filter((l) => l !== lang);
     {shareImage && <meta name="twitter:image" content={shareImage} />}
     {shareImage && <meta name="twitter:image:alt" content={shareImageAlt} />}
     <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontHref} />
     <link rel="icon" href={`${base}/assets/icons/logo-chiissuu.png`} type="image/png" />
     <link rel="apple-touch-icon" href={`${base}/assets/icons/apple-touch-icon.png`} />
     <slot name="head" />
@@ -231,7 +228,7 @@ const otherLocales = Object.keys(alternates ?? {}).filter((l) => l !== lang);
     --font-body: "Inter", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", monospace;
     /* Editorial body copy across the redesigned sections: Inter, which is
-       already loaded from Google Fonts. (PP Neue Montreal was removed: its
+       already loaded for the page (src/styles/fonts.css). (PP Neue Montreal was removed: its
        free version is personal-use only.) */
     --font-editorial: "Inter", Arial, sans-serif;
 
@@ -469,7 +466,9 @@ const otherLocales = Object.keys(alternates ?? {}).filter((l) => l !== lang);
     transform: translateY(-2px);
   }
 
-  .rd-reveal {
+  /* Only with JavaScript (motion-init.js sets data-motion): without it
+     nothing would ever reveal these, so they stay visible. */
+  :where(html[data-motion]) .rd-reveal {
     opacity: 0;
     transform: translateY(14px);
     transition: opacity 0.55s ease, transform 0.55s ease;

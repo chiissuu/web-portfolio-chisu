@@ -14,9 +14,9 @@ import react from "@astrojs/react";
 export default defineConfig({
   site: "https://chiissuu.com",
   // Content Security Policy, written by Astro into a <meta> tag on every page
-  // (static build). Astro adds the hashes of its own inline scripts/styles;
-  // what the site loads besides itself is listed here:
-  //  - Google Fonts (stylesheet + font files),
+  // (static build). Astro adds the hashes of its own inline scripts/styles.
+  // Everything comes from the site itself, fonts included (src/styles/fonts.css);
+  // what is allowed on top of that is listed here:
   //  - 'wasm-unsafe-eval' to compile the WebAssembly of FFmpeg and ONNX Runtime,
   //  - blob: for the converter's worker and its input/output files,
   //  - 'unsafe-inline' only for style attributes (style-src-attr), because
@@ -29,14 +29,13 @@ export default defineConfig({
       styleDirective: {
         resources: [
           "'self'",
-          "https://fonts.googleapis.com",
           { resource: "'unsafe-inline'", kind: "attribute" },
         ],
       },
       directives: [
         "default-src 'self'",
         "img-src 'self' data: blob:",
-        "font-src 'self' https://fonts.gstatic.com",
+        "font-src 'self'",
         "connect-src 'self'",
         "media-src 'self' blob:",
         "worker-src 'self' blob:",
