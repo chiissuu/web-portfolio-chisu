@@ -1,0 +1,29 @@
+.areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.area {
+  min-height: clamp(13rem, calc(100svh - 27rem), 34rem) !important;
+}
+
+.jump {
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.indent {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font: inherit;
+}
