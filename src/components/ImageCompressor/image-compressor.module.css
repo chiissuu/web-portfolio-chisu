@@ -1,0 +1,176 @@
+/* Only what the converter's styles do not cover: the before / after comparison,
+   the three settings in a row and the summary under them. */
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stage {
+  position: relative;
+  /* Leaves room for the settings below without scrolling on a desktop. */
+  height: clamp(16rem, calc(100svh - 27.5rem), 40rem);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: pan-y;
+  /* Shows through transparent areas. */
+  background: repeating-conic-gradient(#1d1a13 0 25%, #27231a 0 50%) 0 0 / 20px 20px;
+}
+
+.zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.tag {
+  position: absolute;
+  top: 0.6rem;
+  padding: 0.3rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.tagBefore {
+  left: 0.6rem;
+  color: #f6f1e4;
+  background: rgb(0 0 0 / 72%);
+}
+
+.tagAfter {
+  right: 0.6rem;
+  color: #1a1406;
+  background: #dfc357;
+}
+
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #efd683;
+}
+
+.divider span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1a1406;
+  background: linear-gradient(180deg, #efd683, #b08a32);
+}
+
+.divider:focus-visible {
+  outline: none;
+}
+
+.divider:focus-visible span {
+  outline: 2px solid #f6f1e4;
+  outline-offset: 2px;
+}
+
+.zooms {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+.zooms button {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.zooms button[aria-pressed="true"] {
+  border-color: #c19b3d;
+  color: #1a1406;
+  background: #c19b3d;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.quality {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+
+.quality input {
+  width: 100%;
+  accent-color: #c19b3d;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-dim);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  padding: 0.9rem 1.2rem;
+}
+
+.weights {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.ok {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--color-accent);
+}
+
+.pixels {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--color-text-dim);
+}
