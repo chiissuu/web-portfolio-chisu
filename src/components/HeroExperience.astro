@@ -4607,7 +4607,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       // gone before the scroll timeline measures the page.
       const INTRO_LOCK_CLASS = "hx-intro-locked";
       const INTRO_LOCK_MAX_MS = 8000;
-      let introLockTimer: ReturnType<typeof setTimeout> | undefined;
+      let introLockTimer: number | undefined;
       function releaseIntroScrollLock() {
         window.clearTimeout(introLockTimer);
         document.documentElement.classList.remove(INTRO_LOCK_CLASS);
@@ -4920,10 +4920,19 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         // elements morph. Then reveal About's charcoal background beneath
         // the pin. Only the backdrop is filtered; text and sidebar stay crisp.
         if (pinFadeEl) {
+          // No filter at all until the visitor scrolls: even a neutral one makes
+          // the GPU process the whole light-rays layer again on every frame.
           tl.fromTo(
             pinFadeEl,
             { filter: "grayscale(0) brightness(1)" },
-            { filter: "grayscale(1) brightness(0.55)", duration: 0.55 },
+            {
+              filter: "grayscale(1) brightness(0.55)",
+              duration: 0.55,
+              immediateRender: false,
+              onReverseComplete: () => {
+                pinFadeEl.style.filter = "";
+              },
+            },
             0.2
           );
           tl.to(pinFadeEl, { opacity: 0, duration: 0.23 }, 0.75);

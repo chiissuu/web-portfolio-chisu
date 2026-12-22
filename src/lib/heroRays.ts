@@ -42,7 +42,25 @@ const LOOK = {
   u_midIntensity: 0.55,
 };
 
-const SPEED = 0.25;
+const SPEED = 0.85;
+
+// The rays are noise that drifts outwards, so the light they carry swells and
+// fades as the pattern moves (up to +-10% of the mean). When the canvas gets a
+// new size, the brightest moment of that swing is measured for that screen shape;
+// afterwards a tiny copy of the frame is measured a few times per second and the
+// canvas is brightened up to that level. It only ever adds light, never dims, so
+// the glow stays at its best moment whatever the screen.
+const PROBE_W = 48;
+const PROBE_H = 27;
+const PROBE_EVERY = 3; // frames
+const PEAK_SAMPLES = 24; // times measured to find the brightest moment
+const PEAK_STEP_S = 2.5;
+const BOOST = 1.04; // a touch above that brightest moment
+const GAIN_MAX = 1.35;
+const GAIN_EASE = 0.2;
+// Crisper, richer spokes than the raw shader output.
+const CONTRAST = 1.14;
+const SATURATE = 1.12;
 const FRAME_MS = 1000 / 30;
 // Where the animation clock starts; also the frame shown when it is still.
 const FIRST_FRAME_S = 14;
@@ -124,8 +142,42 @@ export function createHeroRays(container: HTMLElement): HeroRays | null {
   let last = 0;
   let time = FIRST_FRAME_S;
 
+  const probe = new Uint8Array(PROBE_W * PROBE_H * 4);
+  let gain = 0;
+  let target = 0;
+  let frames = 0;
+
+  /** Mean luminance (0-255) of the frame at `at` seconds, from a tiny render. */
+  function probeLight(at: number): number {
+    if (!gl) return 1;
+    gl.uniform1f(uTime, at);
+    gl.viewport(0, 0, PROBE_W, PROBE_H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, PROBE_W, PROBE_H, gl.RGBA, gl.UNSIGNED_BYTE, probe);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    let sum = 0;
+    for (let i = 0; i < probe.length; i += 4) sum += 0.3 * probe[i] + 0.59 * probe[i + 1] + 0.11 * probe[i + 2];
+    return Math.max(1, sum / (PROBE_W * PROBE_H));
+  }
+
+  /** The level the light is kept at: the brightest moment for this shape. */
+  function measurePeak() {
+    let peak = 1;
+    for (let i = 0; i < PEAK_SAMPLES; i++) peak = Math.max(peak, probeLight(FIRST_FRAME_S + i * PEAK_STEP_S));
+    target = peak * BOOST;
+    gain = 0; // apply the new level at once, without easing from the old one
+    frames = 0;
+  }
+
+  function correctLight() {
+    const wanted = Math.min(GAIN_MAX, Math.max(1, target / probeLight(time)));
+    gain = gain === 0 ? wanted : gain + (wanted - gain) * GAIN_EASE;
+    canvas.style.filter = `brightness(${gain.toFixed(3)}) contrast(${CONTRAST}) saturate(${SATURATE})`;
+  }
+
   function draw() {
     if (!gl || !ready || destroyed) return;
+    if (frames++ % PROBE_EVERY === 0) correctLight();
     gl.uniform1f(uTime, time);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -135,7 +187,7 @@ export function createHeroRays(container: HTMLElement): HeroRays | null {
     const elapsed = now - last;
     if (elapsed < FRAME_MS - 1) return;
     last = now;
-    time += (Math.min(elapsed, 100) / 1000) * SPEED;
+    time += (Math.min(elapsed, 250) / 1000) * SPEED;
     draw();
   }
 
@@ -164,6 +216,7 @@ export function createHeroRays(container: HTMLElement): HeroRays | null {
     // The light comes from behind the big wordmark, near the top. Coordinates
     // are in units of the longest side, so the offset depends on the shape.
     gl.uniform1f(uOffsetY, -0.34 * (h / side));
+    measurePeak();
     draw();
   }
 
