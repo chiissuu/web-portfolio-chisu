@@ -29,7 +29,7 @@ Tools es el «banco de herramientas» de la home: un catálogo pensado para **cr
 },
 ```
 
-2. Nada más: el contador (`N herramientas · M disponibles`), los chips de categoría y el límite de «Ver todas» se recalculan solos. Para que aparezca en la vista inicial, `featured: true` (solo caben las 3 primeras).
+2. Nada más: el contador (`N herramientas`), los chips de categoría y el límite de «Ver todas» se recalculan solos. Para que aparezca en la vista inicial, `featured: true` (solo caben las 3 primeras).
 
 ## Reglas del catálogo
 
@@ -38,7 +38,7 @@ Tools es el «banco de herramientas» de la home: un catálogo pensado para **cr
 | Vista inicial | **Destacadas**: solo las herramientas con `featured: true`, como máximo 3 (`featuredLimit` en [ToolsCatalog.astro](../../../src/components/ToolsCatalog.astro), por defecto 3; si hay más, salen las 3 primeras en el orden escrito). Así una lista larga nunca se abre en cascada. Sin ninguna destacada, el catálogo abre en la primera categoría |
 | Categorías | Un chip por cada valor distinto de `category`, después de «Destacadas». Una categoría nueva crea su chip sin tocar código. Se escribe igual en todas las herramientas del grupo (es una cadena, no una clave). **No hay chip «Todas» ni filtros de estado** |
 | «Ver todas (N)» | En una categoría se ven las primeras 6 (`limit`, por defecto 6) y el botón despliega el resto in situ; no depende de ninguna ruta. La vista «Destacadas» no lleva botón |
-| Estado (`state`) | Clave fija (`available`, `building`, `soon`) que solo cuenta para «M disponibles» del contador. Las tarjetas ya no muestran punto ni etiqueta de estado: todo lo publicado está disponible |
+| Estado (`state`) | Clave fija (`available`, `building`, `soon`). Hoy no se muestra en ningún sitio: todo lo publicado está disponible |
 | Una sola herramienta en vista | Se muestra ancha, con el icono grande (clase `is-wide`, puesta por el script); varias se muestran como tarjetas compactas que se centran |
 | Sin JavaScript | Se ven todas las tarjetas y se oculta la barra de chips |
 | Iconos | [ToolArt.astro](../../../src/components/ToolArt.astro): añadir un bloque `{kind === "nombre" && (...)}` (viewBox 120×120, trazos `currentColor`) y usar `art: "nombre"` |
@@ -59,11 +59,11 @@ El conversor de vídeo y el quitafondos son anteriores: sus textos siguen en `si
 
 ### Vídeos «Cómo se usa»
 
-Cada página muestra, debajo de la descripción y sus puntos (columna izquierda; en móvil, al final), un vídeo en su idioma: `public/assets/videos/tools/<ruta>-<es|en>.mp4` y su portada `.jpg`. Lo pinta [ToolPageShell.astro](../../../src/components/ToolPageShell.astro) con la propiedad `demo`; solo se descarga al darle a reproducir.
+Cada página muestra, debajo de la descripción y sus puntos (columna izquierda; en móvil, al final), un vídeo en su idioma: `public/assets/videos/tools/<ruta>-<es|en>.mp4` y su portada `.jpg`. Lo pinta [ToolPageShell.astro](../../../src/components/ToolPageShell.astro) con la propiedad `demo`: se ve la portada y, al pulsarla, el vídeo se abre en una ventana grande; solo se descarga entonces.
 
 Se regraban cuando cambia el diseño o el texto de los botones. El guion (Python con Playwright) y los archivos de ejemplo están en `backups/pruebas-tools/demos/`, fuera de Git. Con `npm run preview -- --port 4330` en marcha:
 
-1. `python -I -X utf8 grabar_todo.py medios <salida> <ruta>-es <ruta>-en`
+1. `python -I -X utf8 grabar_todo.py <salida> <ruta>-es <ruta>-en` (empieza pulsando «Probar con un ejemplo»)
 2. `python -I -X utf8 convertir.py <salida>` (pasa a MP4 con el conversor de la propia web).
 3. Copiar los `.mp4` y `.jpg` a `public/assets/videos/tools/`.
 
@@ -74,6 +74,9 @@ Las fotos y el clip de ejemplo son CC0 (Wikimedia Commons y StockSnap). Los dato
 - **Probar con un ejemplo:** la isla pasa `example={{ src, name }}` a `DropZone`, con un archivo de `public/assets/examples/` que solo se descarga al pulsar. Textos: `dropzone.example` y `dropzone.exampleError`.
 - **Imagen al compartir:** `public/assets/images/og/tools/<ruta>-<es|en>.jpg` (1200×630). `ToolPage` la pide por el nombre de la ruta, así que **cada tool nueva necesita sus dos imágenes**.
 - **Fotos HEIC:** las tools de imagen las detectan con [isHeic.ts](../../../src/lib/isHeic.ts) y muestran `errors.heic`.
+- **Pegar con Ctrl+V:** se activa en las tools que tienen `dropzone.paste`. No ponerlo en «Borrar metadatos»: una imagen copiada llega sin sus datos y diría que la foto está limpia.
+- **Título para buscadores:** `page.<idioma>.seo.title`, corto; se le añade « | chiissuu».
+- **Tarjeta:** el nombre es el mismo que el de la página, la descripción cabe en tres líneas y las etiquetas no repiten la categoría.
 - **Pie de página:** las otras tools salen solas del catálogo. Soltar un archivo fuera del recuadro está bloqueado en `ToolPageShell`.
 
 ## La transición desde Servicios

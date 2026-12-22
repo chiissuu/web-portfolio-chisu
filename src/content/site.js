@@ -387,19 +387,19 @@ const es = {
       eyebrow: "Utilidades personales",
       title: "Tools",
       seo: {
-        title: "Tools",
+        title: "Tools gratis en tu navegador",
         description:
           "Herramientas gratuitas de vídeo e imagen que funcionan en tu navegador. Nada se sube a ningún servidor.",
       },
-      intro: "Herramientas que se ejecutan en tu navegador: tus archivos no se suben a ningún servidor. Cada una carga solo lo que necesita cuando la abres, así que esta página y la portada son ligeras.",
+      intro: "Herramientas gratuitas que funcionan en tu navegador: tus archivos no se suben a ningún servidor.",
       backLabel: "← Todas las tools",
       items: [
         {
-          title: "Conversor de vídeo a MP3 / MP4",
+          title: "Conversor de vídeo",
           status: "Disponible",
           text:
-            "Extrae el audio de un vídeo como MP3 o conviértelo a un MP4 compatible. Todo se procesa en tu navegador — nada se sube a ningún servidor.",
-          tags: ["Vídeo", "Audio", "Local"],
+            "Saca el audio de un vídeo en MP3 o conviértelo a un MP4 compatible.",
+          tags: ["MP3", "MP4"],
           cta: "Abrir conversor",
           state: "available",
           category: "Vídeo",
@@ -408,11 +408,11 @@ const es = {
           href: "/tools/video-converter/",
         },
         {
-          title: "Quitafondos de imágenes",
+          title: "Quitafondos",
           status: "Disponible",
           text:
-            "Quita el fondo de una foto y descarga un PNG transparente. Un modelo de IA (MODNet) se ejecuta en tu navegador: la imagen no sale de tu dispositivo.",
-          tags: ["Imagen", "IA", "Local"],
+            "Quita el fondo de una foto con IA y descarga un PNG transparente.",
+          tags: ["IA", "PNG"],
           cta: "Abrir quitafondos",
           state: "available",
           category: "Imagen",
@@ -479,7 +479,7 @@ const es = {
         moreLabel: "Ver todas ({n})",
         lessLabel: "Ver menos",
         emptyLabel: "No hay herramientas con ese filtro.",
-        count: { tools: ["herramienta", "herramientas"], available: ["disponible", "disponibles"] },
+        count: { tools: ["herramienta", "herramientas"] },
       },
       ctaLabel: "Ver todas las tools",
       href: "/tools/",
@@ -590,7 +590,7 @@ const es = {
   },
   videoConverter: {
     seo: {
-      title: "Conversor de vídeo a MP3/MP4",
+      title: "Convertir vídeo a MP3 o MP4 gratis",
       description:
         "Extrae audio en MP3 o convierte tu vídeo a un MP4 compatible, totalmente en tu navegador. Nada se sube a ningún servidor.",
     },
@@ -636,7 +636,7 @@ const es = {
       convert: "Iniciar conversión",
       cancel: "Cancelar",
       download: "Descargar archivo",
-      reset: "Convertir otro archivo",
+      reset: "Elegir otro vídeo",
     },
     status: {
       loadingEngine: "Descargando e iniciando el motor de conversión local (solo la primera vez)…",
@@ -663,7 +663,7 @@ const es = {
   },
   backgroundRemover: {
     seo: {
-      title: "Quitafondos de imágenes",
+      title: "Quitar el fondo de una foto gratis",
       description:
         "Quita el fondo de una foto y descarga un PNG transparente, todo en tu navegador. Nada se sube a ningún servidor.",
     },
@@ -685,6 +685,7 @@ const es = {
       label: "Arrastra una imagen aquí o haz clic para seleccionarla",
       hint: "JPG, PNG o WebP · Máximo 20 MB · Funciona mejor con personas",
       button: "Seleccionar imagen",
+      paste: "También puedes pegarla con Ctrl+V",
       example: "Probar con un ejemplo",
       exampleError: "No se ha podido cargar el ejemplo. Vuelve a intentarlo.",
       dragActive: "Suelta la imagen para cargarla",
@@ -692,7 +693,7 @@ const es = {
     actions: {
       remove: "Quitar el fondo",
       download: "Descargar PNG",
-      reset: "Probar con otra imagen",
+      reset: "Elegir otra imagen",
     },
     status: {
       loadingEngine: "Descargando el modelo, unos 10 MB (solo la primera vez)…",
@@ -1098,19 +1099,19 @@ const en = {
       eyebrow: "Personal utilities",
       title: "Tools",
       seo: {
-        title: "Tools",
+        title: "Free tools in your browser",
         description:
           "Free video and image tools that work in your browser. Nothing is uploaded to any server.",
       },
-      intro: "Tools that run in your browser: your files are never uploaded to any server. Each one loads only what it needs when you open it, so this page and the home page stay light.",
+      intro: "Free tools that run in your browser: your files are never uploaded to any server.",
       backLabel: "← All tools",
       items: [
         {
-          title: "Video converter to MP3 / MP4",
+          title: "Video converter",
           status: "Available",
           text:
-            "Extract a video's audio as MP3 or convert it to a compatible MP4. Everything runs in your browser — nothing is uploaded to any server.",
-          tags: ["Video", "Audio", "Local"],
+            "Extract the audio from a video as MP3 or convert it to a compatible MP4.",
+          tags: ["MP3", "MP4"],
           cta: "Open converter",
           state: "available",
           category: "Video",
@@ -1119,11 +1120,11 @@ const en = {
           href: "/en/tools/video-converter/",
         },
         {
-          title: "Image background remover",
+          title: "Background remover",
           status: "Available",
           text:
-            "Remove the background from a photo and download a transparent PNG. An AI model (MODNet) runs in your browser: the image never leaves your device.",
-          tags: ["Image", "AI", "Local"],
+            "Remove a photo's background with AI and download a transparent PNG.",
+          tags: ["AI", "PNG"],
           cta: "Open background remover",
           state: "available",
           category: "Image",
@@ -1190,7 +1191,7 @@ const en = {
         moreLabel: "Show all ({n})",
         lessLabel: "Show less",
         emptyLabel: "No tools match this filter.",
-        count: { tools: ["tool", "tools"], available: ["available", "available"] },
+        count: { tools: ["tool", "tools"] },
       },
       ctaLabel: "See all tools",
       href: "/en/tools/",
@@ -1301,7 +1302,7 @@ const en = {
   },
   videoConverter: {
     seo: {
-      title: "Video converter to MP3/MP4",
+      title: "Convert video to MP3 or MP4, free",
       description:
         "Extract audio as MP3 or convert your video to a compatible MP4, entirely in your browser. Nothing is uploaded to any server.",
     },
@@ -1347,7 +1348,7 @@ const en = {
       convert: "Start conversion",
       cancel: "Cancel",
       download: "Download file",
-      reset: "Convert another file",
+      reset: "Choose another video",
     },
     status: {
       loadingEngine: "Downloading and starting the local conversion engine (first time only)…",
@@ -1374,7 +1375,7 @@ const en = {
   },
   backgroundRemover: {
     seo: {
-      title: "Image background remover",
+      title: "Free image background remover",
       description:
         "Remove the background from a photo and download a transparent PNG, entirely in your browser. Nothing is uploaded to any server.",
     },
@@ -1396,6 +1397,7 @@ const en = {
       label: "Drag an image here or click to select one",
       hint: "JPG, PNG or WebP · Max 20 MB · Works best with people",
       button: "Select image",
+      paste: "You can also paste it with Ctrl+V",
       example: "Try an example",
       exampleError: "The example could not be loaded. Try again.",
       dragActive: "Drop the image to load it",
@@ -1403,7 +1405,7 @@ const en = {
     actions: {
       remove: "Remove the background",
       download: "Download PNG",
-      reset: "Try another image",
+      reset: "Choose another image",
     },
     status: {
       loadingEngine: "Downloading the model, about 10 MB (first time only)…",

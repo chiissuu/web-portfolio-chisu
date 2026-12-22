@@ -5,20 +5,20 @@ export default {
   icon: '<rect x="36" y="36" width="48" height="48" rx="8"/><path d="M42 74l12-12 9 9 6-6 9 9" stroke-opacity="0.7"/><circle cx="68" cy="50" r="5" fill="currentColor" fill-opacity="0.45"/><path d="M10 10l16 16M26 12v14H12M110 10L94 26M94 12v14h14M10 110l16-16M12 94h14v14M110 110L94 94M108 94H94v14"/>',
   card: {
     es: {
-      title: "Compresor y conversor de imágenes",
+      title: "Comprimir imágenes",
       status: "Disponible",
-      text: "Haz que una imagen pese menos o pásala a JPG, PNG o WebP, viendo el peso antes y después.",
-      tags: ["Imagen", "WebP", "Local"],
+      text: "Haz que una imagen pese menos o pásala a JPG, PNG o WebP.",
+      tags: ["JPG", "PNG", "WebP"],
       cta: "Abrir compresor",
       state: "available",
       category: "Imagen",
       featured: false,
     },
     en: {
-      title: "Image compressor and converter",
+      title: "Image compressor",
       status: "Available",
-      text: "Make an image lighter or turn it into JPG, PNG or WebP, with the size before and after.",
-      tags: ["Image", "WebP", "Local"],
+      text: "Make an image lighter or turn it into JPG, PNG or WebP.",
+      tags: ["JPG", "PNG", "WebP"],
       cta: "Open compressor",
       state: "available",
       category: "Image",
@@ -28,6 +28,7 @@ export default {
   page: {
     es: {
       seo: {
+        title: "Comprimir imágenes JPG, PNG y WebP",
         description:
           "Comprime imágenes y conviértelas entre JPG, PNG y WebP gratis. Elige calidad y tamaño y compara el peso. Funciona en tu navegador.",
       },
@@ -46,6 +47,7 @@ export default {
         dragActive: "Suelta la imagen",
         hint: "JPG, PNG o WebP · máximo 50 MB",
         button: "Seleccionar imagen",
+        paste: "También puedes pegarla con Ctrl+V",
         example: "Probar con un ejemplo",
         exampleError: "No se ha podido cargar el ejemplo. Vuelve a intentarlo.",
       },
@@ -83,6 +85,7 @@ export default {
     },
     en: {
       seo: {
+        title: "Compress JPG, PNG and WebP images",
         description:
           "Compress images and convert them between JPG, PNG and WebP for free. Pick quality and size and compare. Runs in your browser.",
       },
@@ -101,6 +104,7 @@ export default {
         dragActive: "Drop the image",
         hint: "JPG, PNG or WebP · 50 MB max",
         button: "Choose image",
+        paste: "You can also paste it with Ctrl+V",
         example: "Try an example",
         exampleError: "The example could not be loaded. Try again.",
       },

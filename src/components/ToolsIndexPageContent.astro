@@ -81,6 +81,17 @@ const catalog = t.servicesTools.tools.catalog;
     --theme-accent: #e0c58b;
   }
 
+  /* Exactly four tools: two rows of two, not three and a lonely one. */
+  .tools-index .rd-page-list :global(.tc-list:has(> .tc-card:nth-child(4):last-child)) {
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+
+  /* Dark scrollbar, like the page. */
+  :global(html:has(.tools-index)) {
+    color-scheme: dark;
+  }
+
   /* The few colours the catalog fixes for light backgrounds. */
   .tools-index .rd-page-list :global(.tc-chip:not(.is-on)),
   .tools-index .rd-page-list :global(.tc-art),

@@ -11,7 +11,7 @@ interface Props {
   locale: Locale;
   slug: string;
   copy: {
-    seo: { description: string };
+    seo: { title: string; description: string };
     title: string;
     intro: string;
     notes: string[];
@@ -26,7 +26,7 @@ const path = `/tools/${slug}/`;
 ---
 
 <Layout
-  title={`${copy.title} | ${t.seo.title}`}
+  title={`${copy.seo.title} | chiissuu`}
   description={copy.seo.description}
   bodyClass="redesign"
   lang={locale}

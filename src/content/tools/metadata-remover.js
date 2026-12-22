@@ -5,20 +5,20 @@ export default {
   icon: '<path d="M60 14c-19 0-33 14-33 32 0 23 33 58 33 58s33-35 33-58c0-18-14-32-33-32z"/><circle cx="60" cy="46" r="11" fill="currentColor" fill-opacity="0.45"/><path d="M20 100L100 20"/>',
   card: {
     es: {
-      title: "Borrar metadatos de fotos",
+      title: "Borrar metadatos",
       status: "Disponible",
-      text: "Elimina la ubicación, la cámara, la fecha y otros datos ocultos de una foto antes de compartirla, sin perder calidad.",
-      tags: ["Imagen", "Privacidad", "Local"],
+      text: "Borra la ubicación y otros datos ocultos de una foto antes de compartirla.",
+      tags: ["EXIF", "GPS"],
       cta: "Abrir herramienta",
       state: "available",
       category: "Privacidad",
       featured: true,
     },
     en: {
-      title: "Photo metadata remover",
+      title: "Metadata remover",
       status: "Available",
-      text: "Strip the location, camera, date and other hidden data from a photo before sharing it, with no loss of quality.",
-      tags: ["Image", "Privacy", "Local"],
+      text: "Remove location and other hidden data from a photo before sharing it.",
+      tags: ["EXIF", "GPS"],
       cta: "Open tool",
       state: "available",
       category: "Privacy",
@@ -28,6 +28,7 @@ export default {
   page: {
     es: {
       seo: {
+        title: "Borrar metadatos de fotos (EXIF)",
         description:
           "Borra la ubicación GPS, la cámara, la fecha y otros metadatos EXIF de fotos JPG, PNG y WebP. Funciona en tu navegador y no baja la calidad.",
       },
@@ -84,6 +85,7 @@ export default {
     },
     en: {
       seo: {
+        title: "Remove photo metadata (EXIF)",
         description:
           "Remove GPS location, camera, date and other EXIF metadata from JPG, PNG and WebP photos. Runs in your browser with no loss of quality.",
       },

@@ -44,8 +44,7 @@ const hasFeatured = sorted.some((item) => item.featured) && view === "featured";
 
 const word = (n: number, [one, many]: string[]) => (n === 1 ? one : many);
 // The counter always speaks of the whole collection, even in the preview.
-const availableCount = allItems.filter((item) => item.state === "available").length;
-const countText = `${allItems.length} ${word(allItems.length, copy.count.tools)} · ${availableCount} ${word(availableCount, copy.count.available)}`;
+const countText = `${allItems.length} ${word(allItems.length, copy.count.tools)}`;
 const showChips = !preview && (categories.length > 1 || (hasFeatured && items.length > 1));
 ---
 

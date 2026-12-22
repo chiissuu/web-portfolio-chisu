@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import type { VideoConverterDropzoneCopy } from "../../lib/content-types";
 import { withBase } from "../../lib/paths.js";
@@ -25,6 +25,19 @@ export default function DropZone({
   const inputId = useId();
   const [isDragActive, setIsDragActive] = useState(false);
   const [exampleState, setExampleState] = useState<"idle" | "loading" | "failed">("idle");
+
+  // Ctrl+V with an image (a screenshot, say), where the tool offers it.
+  useEffect(() => {
+    if (!copy.paste || disabled) return;
+    const handlePaste = (event: ClipboardEvent) => {
+      const file = event.clipboardData?.files?.[0];
+      if (!file) return;
+      event.preventDefault();
+      onFileSelected(file);
+    };
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, [copy.paste, disabled, onFileSelected]);
 
   // Only downloaded when asked for, and then treated like a file of the visitor.
   const handleExample = async () => {
@@ -78,6 +91,7 @@ export default function DropZone({
         {isDragActive ? copy.dragActive : copy.label}
       </p>
       <p className={styles.dropzoneHint}>{copy.hint}</p>
+      {copy.paste && <p className={`${styles.dropzoneHint} ${styles.pasteHint}`}>{copy.paste}</p>}
       <div className={styles.dropzoneActions}>
         <label className={`rd-btn rd-btn-primary ${styles.fileInputLabel}`} htmlFor={inputId}>
           {copy.button}

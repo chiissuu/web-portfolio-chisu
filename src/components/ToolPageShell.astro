@@ -28,6 +28,7 @@ const { title, intro, backHref, backLabel, notes, io, wide, demo } = Astro.props
 const isEnglish = Astro.url.pathname.startsWith("/en/");
 const demoFile = `/assets/videos/tools/${demo}-${isEnglish ? "en" : "es"}`;
 const demoLabel = isEnglish ? "How to use it" : "Cómo se usa";
+const enlargeLabel = isEnglish ? "Watch the video larger" : "Ver el vídeo en grande";
 const home = withBase(isEnglish ? "/en/" : "/");
 const otherTools = content[isEnglish ? "en" : "es"].tools.page.items.filter(
   (tool) => tool.href && !Astro.url.pathname.endsWith(tool.href)
@@ -57,18 +58,25 @@ const otherTools = content[isEnglish ? "en" : "es"].tools.page.items.filter(
     {demo && (
       <section class="tool-demo">
         <h2 class="tool-demo-title">{demoLabel}</h2>
-        {/* preload="none": the video is only downloaded when someone plays it. */}
-        <video
-          class="tool-demo-video"
-          src={`${demoFile}.mp4`}
-          poster={`${demoFile}.jpg`}
-          width="1280"
-          height="720"
-          controls
-          playsinline
-          preload="none"
-          aria-label={`${demoLabel}: ${title}`}
-        />
+        {/* A still picture here; the video opens large, where its texts can be read. */}
+        <button type="button" class="tool-demo-open" aria-label={`${enlargeLabel}: ${title}`}>
+          <img src={`${demoFile}.jpg`} alt="" width="1280" height="720" loading="lazy" />
+          <span class="tool-demo-play" aria-hidden="true" />
+        </button>
+        <dialog class="tool-demo-dialog" aria-label={`${demoLabel}: ${title}`}>
+          <button type="button" class="tool-demo-close">{isEnglish ? "Close" : "Cerrar"} ✕</button>
+          {/* preload="none": the video is only downloaded when someone plays it. */}
+          <video
+            src={`${demoFile}.mp4`}
+            poster={`${demoFile}.jpg`}
+            width="1280"
+            height="720"
+            controls
+            muted
+            playsinline
+            preload="none"
+          />
+        </dialog>
       </section>
     )}
   </div>
@@ -205,13 +213,89 @@ const otherTools = content[isEnglish ? "en" : "es"].tools.page.items.filter(
     color: var(--color-text);
   }
 
-  .tool-demo-video {
+  .tool-demo-open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid #7c6123;
+    background: #0d0b07;
+    cursor: zoom-in;
+  }
+
+  .tool-demo-open img {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
-    border: 1px solid #7c6123;
+  }
+
+  /* Gold play button in the middle of the picture. */
+  .tool-demo-play {
+    position: absolute;
+    inset: 0;
+    width: 3.4rem;
+    height: 3.4rem;
+    margin: auto;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #dfc357, #c19b3d 48%, #b08a32);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 55%);
+  }
+
+  .tool-demo-play::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 1.1rem;
+    height: 1.3rem;
+    margin: auto 1rem auto 1.3rem;
+    background: #1a1406;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .tool-demo-open:hover {
+    border-color: #efd683;
+  }
+
+  .tool-demo-open:focus-visible,
+  .tool-demo-close:focus-visible {
+    outline: 2px solid #f6f1e4;
+    outline-offset: 3px;
+  }
+
+  /* As wide as the screen allows while the whole 16:9 video still fits. */
+  .tool-demo-dialog {
+    width: min(96vw, 80rem, calc((100svh - 7rem) * 16 / 9));
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #c19b3d;
     background: #0d0b07;
+    color: var(--color-text);
+    overscroll-behavior: contain;
+  }
+
+  .tool-demo-dialog::backdrop {
+    background: rgb(0 0 0 / 85%);
+  }
+
+  .tool-demo-dialog video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .tool-demo-close {
+    display: block;
+    margin-left: auto;
+    padding: 0.7rem 1rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    color: #e0c58b;
+    cursor: pointer;
   }
 
   /* Cut-corner frame with a metallic edge: the outer layer is the border. */
@@ -354,6 +438,11 @@ const otherTools = content[isEnglish ? "en" : "es"].tools.page.items.filter(
     outline-offset: 3px;
   }
 
+  /* Dark scrollbar, like the page. */
+  :global(html:has(.tool-page)) {
+    color-scheme: dark;
+  }
+
   @media (min-width: 901px) {
     .tool-page.is-wide .tool-layout {
       grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
@@ -449,4 +538,20 @@ const otherTools = content[isEnglish ? "en" : "es"].tools.page.items.filter(
   window.addEventListener("drop", (event) => {
     if (holdsFiles(event)) event.preventDefault();
   });
+
+  // "How to use it": the picture opens the video in a large window.
+  const dialog = document.querySelector<HTMLDialogElement>(".tool-demo-dialog");
+  const video = dialog?.querySelector("video");
+  if (dialog && video) {
+    document.querySelector(".tool-demo-open")?.addEventListener("click", () => {
+      dialog.showModal();
+      video.play().catch(() => {});
+    });
+    dialog.querySelector(".tool-demo-close")?.addEventListener("click", () => dialog.close());
+    // A click on the dimmed area around it closes too.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => video.pause());
+  }
 </script>

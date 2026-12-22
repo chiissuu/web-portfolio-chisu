@@ -395,7 +395,7 @@ export interface ToolsCatalogCopy {
   lessLabel: string;
   emptyLabel: string;
   /** [singular, plural] words of the counter line. */
-  count: { tools: string[]; available: string[] };
+  count: { tools: string[] };
 }
 
 export interface ServicesToolsToolsColumn {
@@ -535,6 +535,8 @@ export interface VideoConverterDropzoneCopy {
   button: string;
   dragActive: string;
   example: string;
+  /** Line about Ctrl+V; only tools that accept a pasted image have it. */
+  paste?: string;
   exampleError: string;
 }
 
