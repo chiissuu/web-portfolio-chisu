@@ -6,7 +6,7 @@ fuente: [src/components/VideoConverter, src/lib/videoConverter]
 
 # Conversor de vídeo
 
-Fuentes: [VideoConverter.tsx](../../../src/components/VideoConverter/VideoConverter.tsx), [ffmpegClient.ts](../../../src/lib/videoConverter/ffmpegClient.ts), [utils.ts](../../../src/lib/videoConverter/utils.ts), [constants.ts](../../../src/lib/videoConverter/constants.ts).
+Ruta: `/tools/video-converter/` (antes `/video-converters/`, que ahora redirige). Fuentes: [VideoConverter.tsx](../../../src/components/VideoConverter/VideoConverter.tsx), [ffmpegClient.ts](../../../src/lib/videoConverter/ffmpegClient.ts), [utils.ts](../../../src/lib/videoConverter/utils.ts), [constants.ts](../../../src/lib/videoConverter/constants.ts).
 
 Es la única parte del sitio que usa React, y la única con lógica de negocio no trivial. Todo ocurre en el navegador — no hay subida de vídeo a ningún servidor.
 

@@ -78,6 +78,7 @@ Existe una carpeta hermana `portfolio-web-chiissuu-recovery/` con una copia de c
 - [[Comandos-y-Pruebas]] — dev/check/build/preview, recorrido de prueba manual
 - [[Mantener-Proyectos]] — cómo añadir, quitar o modificar proyectos sin romper la sección
 - [[Hallazgos-y-Pendientes]] — tabla priorizada de pendientes, enlazada por componente
+- [[Ideas-Futuras]] — mejoras apuntadas para más adelante (Hero en 3D, más tools)
 - [[Skills-Desarrollo-Web]] — selección comprobada de skills e instalación manual
 - [[Prompt-Continuidad-Claude]] — toma de contexto inicial completa y metodología de trabajo con delegación y consumo controlados
 - [[Prompt-Auditoria-Web]] — encargo preparado para una auditoría con Hero/Sobre mí/nav lateral protegidos y cambios según riesgo

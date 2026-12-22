@@ -12,7 +12,16 @@ Inventario completo de `src/` + configuración. Las bibliotecas instaladas y el 
 |---|---|
 | [scripts/generate-about-veins.mjs](../../../scripts/generate-about-veins.mjs) | Genera `about-veins.webp` a partir de la textura del Hero (`sharp`), ver [[Sobre-Mi]] |
 | [scripts/copy-ffmpeg-core.mjs](../../../scripts/copy-ffmpeg-core.mjs) | Copia del motor instalado a `public/ffmpeg` |
-| [src/pages/video-converters/index.astro](../../../src/pages/video-converters/index.astro) | Única ruta aparte de la portada (antes `/tools/video-converter/`); ver [[02-Rutas-y-Navegacion|Rutas-y-Navegacion]] |
+| [src/pages/tools/index.astro](../../../src/pages/tools/index.astro) | Ruta `/tools/`: índice con todas las herramientas (y la de `/en/tools/`) |
+| [src/pages/tools/video-converter/index.astro](../../../src/pages/tools/video-converter/index.astro) | Ruta `/tools/video-converter/` (antes `/video-converters/`, que redirige); ver [[02-Rutas-y-Navegacion|Rutas-y-Navegacion]] |
+| [src/pages/tools/background-remover/index.astro](../../../src/pages/tools/background-remover/index.astro) | Ruta `/tools/background-remover/`; ver [[Quitafondos]] |
+| [src/components/ToolsIndexPage.astro](../../../src/components/ToolsIndexPage.astro) y `ToolsIndexPageContent.astro` | Página `/tools/` por idioma y su contenido |
+| [src/components/BackgroundRemoverPage.astro](../../../src/components/BackgroundRemoverPage.astro) y `BackgroundRemoverPageContent.astro` | Página del quitafondos y su montaje de la isla |
+| [src/components/VideoConverterPage.astro](../../../src/components/VideoConverterPage.astro) | Antes `ConverterPage.astro` |
+| [src/components/ToolBackLink.astro](../../../src/components/ToolBackLink.astro) | Enlace «← Todas las tools» de cada página de herramienta |
+| [src/components/ToolPageShell.astro](../../../src/components/ToolPageShell.astro) | Diseño común de las páginas de herramienta: descripción a la izquierda y herramienta a la derecha |
+| `src/components/BackgroundRemover/`, `src/lib/backgroundRemover/` | Isla React y motor (MODNet + ONNX Runtime Web) del quitafondos; ver [[Quitafondos]] |
+| [scripts/copy-ort-runtime.mjs](../../../scripts/copy-ort-runtime.mjs) | Copia el runtime de ONNX a `public/ort/` (postinstall; carpeta fuera de git) |
 | [src/components/SectionBackdrop.astro](../../../src/components/SectionBackdrop.astro) | Capas de fondo de Proyectos, Servicios, Tools, Contacto y FAQ (`champagne`, `blueprint`, `brushed`, `dawn`, `ivory`) — ver [[03-Sistema-de-Diseno|Sistema-de-Diseno]] |
 | [src/components/ProjectCard.astro](../../../src/components/ProjectCard.astro) | Tarjeta alta del carrusel de Proyectos (arte a toda la tarjeta, tags, texto y flecha) — ver [[Otras-Secciones-y-Compartidos]] |
 | [src/components/SkillsStack.astro](../../../src/components/SkillsStack.astro) | «Mi stack de trabajo» (categorías y logos), bajo Proyectos; antes dentro de Sobre mí — ver [[Sobre-Mi]] |
@@ -53,8 +62,7 @@ Inventario completo de `src/` + configuración. Las bibliotecas instaladas y el 
 | [src/lib/videoConverter/utils.ts](../../../src/lib/videoConverter/utils.ts) | Metadatos, validación, memoria y nombres de salida |
 | [src/pages/index.astro](../../../src/pages/index.astro) | Ruta: `/` |
 | `src/pages/servicios/index.astro` | **Eliminada el 29 de octubre de 2026** (respaldo en `backups/paginas-eliminadas-2026-10-29/`); era la ruta `/servicios/` |
-| `src/pages/tools/index.astro` | **Eliminada el 29 de octubre de 2026** (mismo respaldo); era la ruta `/tools/` |
-| `src/pages/tools/video-converter/index.astro` | **Movida** a `src/pages/video-converters/index.astro` (ruta `/video-converters/`) |
+| `src/pages/tools/index.astro`, `src/pages/tools/video-converter/index.astro` | Eliminadas el 29 de octubre de 2026 y **recreadas el 18 de diciembre de 2026** (índice `/tools/` y conversor en `/tools/video-converter/`); `src/pages/video-converters/` ya no existe |
 
 ## Configuración revisada
 

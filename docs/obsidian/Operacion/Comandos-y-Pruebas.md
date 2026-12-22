@@ -959,7 +959,7 @@ Las seis tarjetas abren su ficha (ver [[Mantener-Proyectos]]).
 
 ## CV en la web (14 de diciembre de 2026)
 
-El PDF está en `public/assets/cv/CV-Jesus-Leon-Romero.pdf` y se abre en otra pestaña desde tres sitios: «CV» junto a «Contacto» en la barra lateral, un enlace en el menú del móvil y «Ver CV» en Contacto. En `/en/` avisa de que está en español.
+El PDF está en `public/assets/cv/CV-Jesus-Leon-Romero.pdf` y se abre en otra pestaña desde tres sitios: «CV» junto a «Contacto» en la barra lateral, un enlace en el menú del móvil y «Ver CV» en Contacto. En `/en/` abre la versión en inglés, `public/assets/cv/CV-Jesus-Leon-Romero-EN.pdf` (se genera desde la carpeta `ingles/` del CV, ver su LEEME).
 
 **Para actualizarlo:** editar el HTML en `Escritorio/CV`, ejecutar `exportar-cv.ps1`, copiar el PDF a `public/assets/cv/` y hacer commit.
 
@@ -970,7 +970,7 @@ El PDF está en `public/assets/cv/CV-Jesus-Leon-Romero.pdf` y se abre en otra pe
 
 ## Rayos en el Hero y barra inferior unificada (17 de diciembre de 2026)
 
-- **Fondo del Hero, de prueba:** rayos de luz dorados (shader *God Rays* de `@paper-design/shaders` 0.0.84, Apache 2.0) en lugar de la imagen con efecto de agua. Código en `src/lib/heroRays.ts`; colores, fuerza y velocidad están arriba del archivo (`COLORS`, `LOOK`, `SPEED`). Se carga aparte (32 KB), dibuja a 30 fps, para fuera de pantalla y con animaciones apagadas pinta un solo fotograma. Sin WebGL2 queda un degradado dorado.
+- **Fondo del Hero (definitivo por ahora, aprobado el 22 de diciembre de 2026):** rayos de luz dorados (shader *God Rays* de `@paper-design/shaders` 0.0.84, Apache 2.0) en lugar de la imagen con efecto de agua. Código en `src/lib/heroRays.ts`; colores, fuerza y velocidad están arriba del archivo (`COLORS`, `LOOK`, `SPEED`). El brillo se mantiene al nivel de sus mejores momentos: se miden 24 instantes del shader para fijar un objetivo y un filtro CSS solo sube el brillo (entre 1 y 1,35), nunca lo baja, con contraste 1,14 y saturación 1,12. `SPEED` 0,85. Se carga aparte (32 KB), dibuja a 30 fps, para fuera de pantalla y con animaciones apagadas pinta un solo fotograma. Sin WebGL2 queda un degradado dorado.
 - **No se usa el `ShaderMount` de Paper** porque inyecta un `<style>` que la CSP bloquea; el montaje es propio.
 - **Aprobado el mismo día:** se borraron `heroFluid.ts`, el aviso «Mantén pulsado el fondo» (`holdHint`) y la imagen de fondo móvil. La de escritorio se queda porque la usa `scripts/generate-about-veins.mjs`. Copias en `backups/pre-borrar-agua-2026-12-17/`.
 - **Barra inferior (hasta 899 px):** los tres o cuatro botones pasan a ir sobre una sola franja difuminada con filo dorado (`.hx-topbar::before`).
@@ -1001,3 +1001,19 @@ El PDF está en `public/assets/cv/CV-Jesus-Leon-Romero.pdf` y se abre en otra pe
 - Los atributos data-morph-source siguen siendo los selectores de la animación.
 - En ventanas bajas la barra lateral se ajusta con `data-fit` (1: sin frase, 2: sin cifras, 3: compacta).
 
+## Rutas /tools/ y quitafondos (18 de diciembre de 2026)
+
+- Nueva estructura: `/tools/` (índice con todas), `/tools/video-converter/` y `/tools/background-remover/`, cada una también bajo `/en/`. La portada solo enseña las herramientas destacadas con el enlace «Ver todas las tools». `/video-converters/` redirige (301) en `netlify.toml`. Ver [[02-Rutas-y-Navegacion|Rutas-y-Navegacion]] y [[Mantener-Tools]].
+- Quitafondos con MODNet + ONNX Runtime Web: [[Quitafondos]]. Prueba de calidad con un recorte propio como verdad de referencia: IoU 95,7 % (cuantizado, 6,6 MB) frente a 95,9 % (completo, 25,9 MB), error medio 0,90 % frente a 0,85 %; por eso se usa el cuantizado.
+- Comprobado en el navegador: la portada no pidió ningún recurso de ONNX, ffmpeg ni del modelo; en `/tools/background-remover/` el modelo (6,5 MB) y el runtime (14,5 MB) solo se pidieron al pulsar el botón; el recorte salió limpio y la descarga y «Probar con otra imagen» funcionan; las versiones en inglés enlazan bien entre sí (selector ES | EN, `hreflang`).
+- `npm install onnxruntime-web` hizo visibles los tipos de Node y rompió un tipo en HeroExperience (`introLockTimer` pasó a `number`).
+- Rayos del Hero: velocidad `SPEED` 0,25 → 0,55 y brillo constante con un corrector automático (medición de un fotograma diminuto cada 3 frames; objetivo `TARGET_LIGHT` 77). Medido: la luminosidad media variaba entre 64,4 y 79,8 (desviación 3,8) y con el corrector queda en 76,7–77,1 (desviación 0,09).
+- CV en inglés: grado «Bachelor's Degree in Software Engineering», «Minor in Data Engineering (Big Data)» (así lo llama la web inglesa de U-TAD) y universidad con su nombre oficial en español.
+
+## Rayos, tools y dependencias (22 de diciembre de 2026)
+
+- **Rayos:** la corrección anterior (brillo fijo, objetivo calibrado a 1280×800) apagaba los rayos en pantallas anchas. Ahora solo sube el brillo, con más contraste y `SPEED` 0,85. Se quitó además el filtro nulo que GSAP dejaba en el fondo al terminar la entrada (`immediateRender: false` en `HeroExperience.astro`).
+- **Dependencias:** `npm audit fix` actualiza Astro y Vite; `override` de `css-what` a `^8.1.0` en `package.json` porque `svgo` aún pide la 7. Resultado: 0 vulnerabilidades. Quitar el `override` cuando `svgo` use la 8.
+- **Páginas de tools:** armazón común `ToolPageShell.astro` (negro y dorado, nombre a la izquierda y herramienta a la derecha; una columna por debajo de 900 px). `/tools/` usa el mismo estilo.
+- **Conversor:** al cambiar formato o calidad tras convertir, vuelve a ofrecer «Iniciar conversión» con el mismo archivo.
+- **Prueba manual:** archivos en `backups/pruebas-tools/` (local, sin versionar). El vídeo de 6 s suena a 440 Hz y luego a 880 Hz; el MP3 pesa unos 146 KB y el MP4 (H.264/AAC) unos 559 KB. La foto da un PNG de 1200×1500 con fondo transparente.

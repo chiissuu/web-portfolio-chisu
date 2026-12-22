@@ -28,7 +28,9 @@ No tiene servidor ni base de datos: todo se genera en la compilación y se sirve
 - **Bilingüe**: español en la raíz (`/`) e inglés en `/en/`, con selector ES | EN, etiquetas `hreflang` y sitemap con ambas versiones.
 - **Portada animada**: el título pasa a convertirse en el menú lateral al hacer scroll. En ordenadores con ratón, el fondo se deforma como un líquido que sigue al cursor.
 - **Secciones**: Sobre mí, Proyectos (carrusel horizontal que avanza con el scroll), Servicios, Tools, Contacto y Preguntas frecuentes.
-- **Conversor de vídeo** en [`/video-converters/`](https://chiissuu.com/video-converters/): convierte un vídeo a **MP3** (128, 192 o 256 kbps) o **MP4** directamente en el navegador, con barra de progreso y posibilidad de cancelar. El archivo no se sube a ningún servidor. Admite MP4, WebM, MOV, MKV, AVI, M4V y OGV, hasta 200 MB y 15 minutos.
+- **Tools** en [`/tools/`](https://chiissuu.com/tools/): cada herramienta vive en su propia página y solo carga su código al abrirla, así que la portada sigue siendo ligera. Ninguna sube archivos a un servidor.
+  - **Conversor de vídeo** en [`/tools/video-converter/`](https://chiissuu.com/tools/video-converter/): convierte un vídeo a **MP3** (128, 192 o 256 kbps) o **MP4** directamente en el navegador, con barra de progreso y posibilidad de cancelar. El archivo no se sube a ningún servidor. Admite MP4, WebM, MOV, MKV, AVI, M4V y OGV, hasta 200 MB y 15 minutos.
+  - **Quitafondos** en [`/tools/background-remover/`](https://chiissuu.com/tools/background-remover/): quita el fondo de una foto y descarga un PNG transparente. Usa el modelo MODNet (Apache-2.0, 6,6 MB) con ONNX Runtime Web, todo en el navegador; el modelo se descarga solo al pulsar el botón. Admite JPG, PNG y WebP hasta 20 MB.
 - **Diseño adaptable**: composiciones propias para móvil, tableta (vertical y horizontal) y escritorio.
 - **Movimiento opcional**: un interruptor para desactivar las animaciones, y se respeta la preferencia de «reducir movimiento» del sistema.
 - **Formulario de contacto sin backend**: valida los campos y abre el correo del visitante con el mensaje ya redactado (`mailto:`).

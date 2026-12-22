@@ -43,7 +43,16 @@ Tools es el «banco de herramientas» de la home: un catálogo pensado para **cr
 | Sin JavaScript | Se ven todas las tarjetas y se oculta la barra de chips |
 | Iconos | [ToolArt.astro](../../../src/components/ToolArt.astro): añadir un bloque `{kind === "nombre" && (...)}` (viewBox 120×120, trazos `currentColor`) y usar `art: "nombre"` |
 
-Los textos del catálogo (`Destacadas`, `Ver todas ({n})`, `Ver menos`, vacío, palabras del contador) están en `servicesTools.tools.catalog` (ES y EN). La página `/tools` **no existe** en esta rama; si se crea, «Ver todas» puede apuntar a ella.
+Los textos del catálogo (`Destacadas`, `Todas`, `Ver todas ({n})`, `Ver menos`, vacío, palabras del contador) están en `servicesTools.tools.catalog` (ES y EN). **Dos vistas** de [ToolsCatalog.astro](../../../src/components/ToolsCatalog.astro): en la portada (`allHref`) es una vista previa con solo las herramientas `featured` (hasta 3), sin chips ni «Ver todas (N)» y con un botón-enlace a `/tools/` (`servicesTools.tools.ctaLabel` y `.href`); en `/tools/` (`view="all"`) abre en «Todas» con un chip por categoría. El contador habla siempre de toda la colección.
+
+### Añadir una herramienta con su propia página
+
+1. Crear la isla en `src/components/<Nombre>/` y su lógica en `src/lib/<nombre>/`; **importar las librerías pesadas solo con `import()` dentro de la función que las usa**, nunca arriba del archivo.
+2. Páginas: `src/pages/tools/<ruta>/index.astro` y `src/pages/en/tools/<ruta>/index.astro`, siguiendo [BackgroundRemoverPage.astro](../../../src/components/BackgroundRemoverPage.astro). Montar la isla con `client:only="react"`.
+3. Textos ES y EN en `site.js` (bloque propio, como `backgroundRemover`) y su tipo en `content-types.ts`; la tarjeta, en `tools.page.items` con `href: "/tools/<ruta>/"` (y `/en/tools/<ruta>/`).
+4. Añadir la ruta a `paths` de [sitemap.xml.ts](../../../src/pages/sitemap.xml.ts).
+5. Si necesita archivos grandes (modelos, wasm), guardarlos en `public/` y, si se copian de `node_modules`, hacerlo con un script en `postinstall` y añadir la carpeta a `.gitignore`. La CSP solo permite el propio dominio.
+6. Comprobar que `dist/index.html` no menciona la herramienta ni su motor.
 
 ## La transición desde Servicios
 
