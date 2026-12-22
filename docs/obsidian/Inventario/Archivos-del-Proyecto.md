@@ -21,6 +21,10 @@ Inventario completo de `src/` + configuración. Las bibliotecas instaladas y el 
 | [src/components/ToolBackLink.astro](../../../src/components/ToolBackLink.astro) | Enlace «← Todas las tools» de cada página de herramienta |
 | [src/components/ToolPageShell.astro](../../../src/components/ToolPageShell.astro) | Diseño común de las páginas de herramienta: descripción a la izquierda y herramienta a la derecha |
 | `src/components/BackgroundRemover/`, `src/lib/backgroundRemover/` | Isla React y motor (MODNet + ONNX Runtime Web) del quitafondos; ver [[Quitafondos]] |
+| `src/content/tools/` | Un archivo por herramienta nueva (tarjeta, textos e icono) e `index.js`, que las registra; ver [[Mantener-Tools]] |
+| [src/components/ToolPage.astro](../../../src/components/ToolPage.astro) | Página completa de una herramienta registrada (metadatos, barra y marco) |
+| `src/components/MetadataRemover/`, `src/lib/metadataRemover/` | Borrar metadatos: limpia JPG, PNG y WebP por bloques, sin recomprimir (`clean.ts`) |
+| `src/components/ImageCompressor/`, `src/lib/imageCompressor/` | Comprimir y convertir imágenes con el canvas del navegador |
 | [scripts/copy-ort-runtime.mjs](../../../scripts/copy-ort-runtime.mjs) | Copia el runtime de ONNX a `public/ort/` (postinstall; carpeta fuera de git) |
 | [src/components/SectionBackdrop.astro](../../../src/components/SectionBackdrop.astro) | Capas de fondo de Proyectos, Servicios, Tools, Contacto y FAQ (`champagne`, `blueprint`, `brushed`, `dawn`, `ivory`) — ver [[03-Sistema-de-Diseno|Sistema-de-Diseno]] |
 | [src/components/ProjectCard.astro](../../../src/components/ProjectCard.astro) | Tarjeta alta del carrusel de Proyectos (arte a toda la tarjeta, tags, texto y flecha) — ver [[Otras-Secciones-y-Compartidos]] |

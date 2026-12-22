@@ -1,6 +1,6 @@
 ---
 tags: [operacion, mantenimiento, tools]
-actualizado: 2026-11-01
+actualizado: 2026-12-22
 fuente: [src/content/site.js, src/lib/content-types.ts, src/components/ToolsSection.astro, src/components/ToolsCatalog.astro, src/components/ToolsBridge.astro, src/components/ToolArt.astro]
 ---
 
@@ -38,7 +38,7 @@ Tools es el «banco de herramientas» de la home: un catálogo pensado para **cr
 | Vista inicial | **Destacadas**: solo las herramientas con `featured: true`, como máximo 3 (`featuredLimit` en [ToolsCatalog.astro](../../../src/components/ToolsCatalog.astro), por defecto 3; si hay más, salen las 3 primeras en el orden escrito). Así una lista larga nunca se abre en cascada. Sin ninguna destacada, el catálogo abre en la primera categoría |
 | Categorías | Un chip por cada valor distinto de `category`, después de «Destacadas». Una categoría nueva crea su chip sin tocar código. Se escribe igual en todas las herramientas del grupo (es una cadena, no una clave). **No hay chip «Todas» ni filtros de estado** |
 | «Ver todas (N)» | En una categoría se ven las primeras 6 (`limit`, por defecto 6) y el botón despliega el resto in situ; no depende de ninguna ruta. La vista «Destacadas» no lleva botón |
-| Estado (`state`) | Clave fija (`available`, `building`, `soon`) que solo decide el color del LED y cuenta para «M disponibles» del contador; `status` es la etiqueta visible. Ya no se filtra por estado |
+| Estado (`state`) | Clave fija (`available`, `building`, `soon`) que solo cuenta para «M disponibles» del contador. Las tarjetas ya no muestran punto ni etiqueta de estado: todo lo publicado está disponible |
 | Una sola herramienta en vista | Se muestra ancha, con el icono grande (clase `is-wide`, puesta por el script); varias se muestran como tarjetas compactas que se centran |
 | Sin JavaScript | Se ven todas las tarjetas y se oculta la barra de chips |
 | Iconos | [ToolArt.astro](../../../src/components/ToolArt.astro): añadir un bloque `{kind === "nombre" && (...)}` (viewBox 120×120, trazos `currentColor`) y usar `art: "nombre"` |
@@ -47,12 +47,34 @@ Los textos del catálogo (`Destacadas`, `Todas`, `Ver todas ({n})`, `Ver menos`,
 
 ### Añadir una herramienta con su propia página
 
-1. Crear la isla en `src/components/<Nombre>/` y su lógica en `src/lib/<nombre>/`; **importar las librerías pesadas solo con `import()` dentro de la función que las usa**, nunca arriba del archivo.
-2. Páginas: `src/pages/tools/<ruta>/index.astro` y `src/pages/en/tools/<ruta>/index.astro`, siguiendo [BackgroundRemoverPage.astro](../../../src/components/BackgroundRemoverPage.astro). Montar la isla con `client:only="react"`.
-3. Textos ES y EN en `site.js` (bloque propio, como `backgroundRemover`) y su tipo en `content-types.ts`; la tarjeta, en `tools.page.items` con `href: "/tools/<ruta>/"` (y `/en/tools/<ruta>/`).
-4. Añadir la ruta a `paths` de [sitemap.xml.ts](../../../src/pages/sitemap.xml.ts).
-5. Si necesita archivos grandes (modelos, wasm), guardarlos en `public/` y, si se copian de `node_modules`, hacerlo con un script en `postinstall` y añadir la carpeta a `.gitignore`. La CSP solo permite el propio dominio.
-6. Comprobar que `dist/index.html` no menciona la herramienta ni su motor.
+Desde el 22 de diciembre de 2026 cada herramienta nueva se registra desde **su propio archivo** y no toca ningún archivo compartido (así cabe en un commit propio).
+
+1. Lógica en `src/lib/<nombre>/` e isla en `src/components/<Nombre>/`; **importar las librerías pesadas solo con `import()` dentro de la función que las usa**.
+2. `src/content/tools/<ruta>.js`: `slug`, `order`, `icon`, `card` (ES y EN) y `page` (ES y EN). La tarjeta, el icono y las dos URL del sitemap salen solos (ver `src/content/tools/index.js`).
+3. `<Nombre>Page.astro` junto a la isla, con [ToolPage.astro](../../../src/components/ToolPage.astro) y la isla en `client:only="react"`; la montan `src/pages/tools/<ruta>/index.astro` y su gemela en `/en/`. Copiar la de `MetadataRemover`.
+4. Si necesita archivos grandes (modelos, wasm), guardarlos en `public/` y, si se copian de `node_modules`, hacerlo con un script en `postinstall` y añadir la carpeta a `.gitignore`. La CSP solo permite el propio dominio.
+5. Comprobar que `dist/index.html` no carga la herramienta ni su motor.
+
+El conversor de vídeo y el quitafondos son anteriores: sus textos siguen en `site.js`.
+
+### Vídeos «Cómo se usa»
+
+Cada página muestra, debajo de la descripción y sus puntos (columna izquierda; en móvil, al final), un vídeo en su idioma: `public/assets/videos/tools/<ruta>-<es|en>.mp4` y su portada `.jpg`. Lo pinta [ToolPageShell.astro](../../../src/components/ToolPageShell.astro) con la propiedad `demo`; solo se descarga al darle a reproducir.
+
+Se regraban cuando cambia el diseño o el texto de los botones. El guion (Python con Playwright) y los archivos de ejemplo están en `backups/pruebas-tools/demos/`, fuera de Git. Con `npm run preview -- --port 4330` en marcha:
+
+1. `python -I -X utf8 grabar_todo.py medios <salida> <ruta>-es <ruta>-en`
+2. `python -I -X utf8 convertir.py <salida>` (pasa a MP4 con el conversor de la propia web).
+3. Copiar los `.mp4` y `.jpg` a `public/assets/videos/tools/`.
+
+Las fotos y el clip de ejemplo son CC0 (Wikimedia Commons y StockSnap). Los datos ocultos de la foto de la calle son inventados.
+
+### Ejemplo, imagen al compartir y errores
+
+- **Probar con un ejemplo:** la isla pasa `example={{ src, name }}` a `DropZone`, con un archivo de `public/assets/examples/` que solo se descarga al pulsar. Textos: `dropzone.example` y `dropzone.exampleError`.
+- **Imagen al compartir:** `public/assets/images/og/tools/<ruta>-<es|en>.jpg` (1200×630). `ToolPage` la pide por el nombre de la ruta, así que **cada tool nueva necesita sus dos imágenes**.
+- **Fotos HEIC:** las tools de imagen las detectan con [isHeic.ts](../../../src/lib/isHeic.ts) y muestran `errors.heic`.
+- **Pie de página:** las otras tools salen solas del catálogo. Soltar un archivo fuera del recuadro está bloqueado en `ToolPageShell`.
 
 ## La transición desde Servicios
 

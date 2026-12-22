@@ -21,4 +21,5 @@ Pedido el 22 de diciembre de 2026: que el Hero tenga más 3D e inmersión, porqu
 - Capturas reales de los proyectos.
 - Prueba en un teléfono real y en Safari.
 - Botón de música en la navegación (decidir antes los derechos de las canciones).
-- Más herramientas en `/tools/`, un commit por herramienta. Propuestas sin confirmar: compresor y conversor de imágenes, generador de QR, unir y dividir PDF, contraste y paletas, JSON/Base64/hash, borrar metadatos EXIF y OCR.
+- Más herramientas en `/tools/`, de dos en dos y un commit por herramienta. Hechas el 22 de diciembre de 2026: borrar metadatos y comprimir/convertir imágenes. Propuestas pendientes: contraste y paletas, generador de QR, unir y dividir PDF, JSON/Base64/hash y OCR.
+- En las dos tools nuevas, procesar varias imágenes a la vez.
