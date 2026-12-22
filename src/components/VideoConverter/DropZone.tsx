@@ -8,9 +8,16 @@ interface DropZoneProps {
   copy: VideoConverterDropzoneCopy;
   onFileSelected: (file: File) => void;
   disabled?: boolean;
+  /** `accept` of the native file input (a hint for the picker); defaults to videos. */
+  accept?: string;
 }
 
-export default function DropZone({ copy, onFileSelected, disabled = false }: DropZoneProps) {
+export default function DropZone({
+  copy,
+  onFileSelected,
+  disabled = false,
+  accept = FILE_INPUT_ACCEPT,
+}: DropZoneProps) {
   const inputId = useId();
   const [isDragActive, setIsDragActive] = useState(false);
 
@@ -57,7 +64,7 @@ export default function DropZone({ copy, onFileSelected, disabled = false }: Dro
           id={inputId}
           className={styles.hiddenFileInput}
           type="file"
-          accept={FILE_INPUT_ACCEPT}
+          accept={accept}
           disabled={disabled}
           onChange={handleInputChange}
         />

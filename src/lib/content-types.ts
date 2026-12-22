@@ -313,7 +313,7 @@ export interface ToolItem {
   category: string;
   /** Shown first and wide in the home catalog. */
   featured?: boolean;
-  /** Icon motif of the card: video | social (see ToolArt.astro). */
+  /** Icon motif of the card: video | image | social (see ToolArt.astro). */
   art?: string;
   /** Relative path (no BASE_URL prefix — `ToolsPageContent.astro` applies
    * `withBase()` itself, same as every other internal link in this project)
@@ -324,9 +324,13 @@ export interface ToolItem {
 }
 
 export interface ToolsPage {
+  /** Metadata of the `/tools/` page that lists every tool. */
+  seo: SeoContent;
   eyebrow: string;
   title: string;
   intro: string;
+  /** "Back to all tools" link shown on each tool's own page. */
+  backLabel: string;
   items: ToolItem[];
 }
 
@@ -380,8 +384,10 @@ export interface ServicesToolsServicesColumn {
 
 /** Texts of the home tools catalog (filters, counter, "show all"). */
 export interface ToolsCatalogCopy {
-  /** First filter chip: the featured tools (the view the catalog opens on). */
+  /** First filter chip: the featured tools (the view the home catalog opens on). */
   filterFeatured: string;
+  /** First filter chip of the `/tools/` page, which opens on every tool. */
+  filterAll: string;
   /** Accessible name of the chip group. */
   categoriesLabel: string;
   /** "Show all (N)" button; `{n}` is replaced by the number of tools. */
@@ -398,7 +404,10 @@ export interface ServicesToolsToolsColumn {
   titleImage?: TitleImage;
   description: string;
   catalog: ToolsCatalogCopy;
+  /** Link of the home section to the page that lists every tool. */
   ctaLabel: string;
+  /** Path of that page (language prefix included, like `ToolItem.href`). */
+  href: string;
 }
 
 export interface ServicesToolsContent {
@@ -600,6 +609,41 @@ export interface VideoConverterContent {
  * alias rather than the full `SiteContent`. */
 export interface VideoConverterSectionContent {
   videoConverter: VideoConverterContent;
+}
+
+// ---- Background remover tool ------------------------------------------------------
+// Copy for the `/tools/background-remover/` page and its React island
+// (`src/components/BackgroundRemover/*`). Reuses the dropzone and notice-label
+// shapes of the video converter.
+
+export interface BackgroundRemoverContent {
+  seo: SeoContent;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  privacyNotice: string;
+  responsibleUseNotice: string;
+  labels: VideoConverterLabelsCopy;
+  dropzone: VideoConverterDropzoneCopy;
+  actions: { remove: string; download: string; reset: string };
+  status: { loadingEngine: string; processing: string; done: string };
+  preview: { original: string; result: string };
+  errors: {
+    tooLarge: string;
+    unsupportedFormat: string;
+    emptyFile: string;
+    decodeFailed: string;
+    engineLoadFailed: string;
+    processingFailed: string;
+  };
+  /** Word added to the downloaded file's name: "photo-<fileSuffix>.png". */
+  fileSuffix: string;
+  /** Model and library credits, shown under the tool. */
+  credits: string;
+}
+
+export interface BackgroundRemoverSectionContent {
+  backgroundRemover: BackgroundRemoverContent;
 }
 
 // ---- Closing ------------------------------------------------------------------------

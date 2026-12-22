@@ -1,0 +1,33 @@
+---
+// "← All tools" link at the top of each tool's own page.
+interface Props {
+  href: string;
+  label: string;
+}
+
+const { href, label } = Astro.props as Props;
+---
+
+<a class="tool-back" href={href}>{label}</a>
+
+<style>
+  .tool-back {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .tool-back:hover {
+    text-decoration: underline;
+  }
+
+  .tool-back:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+</style>

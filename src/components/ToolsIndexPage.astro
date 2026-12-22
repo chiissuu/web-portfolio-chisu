@@ -1,0 +1,27 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SimpleNav from "./SimpleNav.astro";
+import ToolsIndexPageContent from "./ToolsIndexPageContent.astro";
+import { alternatesFor, pathFor, type Locale } from "../lib/i18n";
+import { content } from "../content/site.js";
+
+// The page that lists every tool, in one language (src/pages/tools/ and
+// src/pages/en/tools/). It only renders cards: each tool's code lives on its own page.
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const t = content[locale];
+---
+
+<Layout
+  title={`${t.tools.page.title} | ${t.seo.title}`}
+  description={t.tools.page.seo.description}
+  bodyClass="redesign"
+  lang={locale}
+  alternates={alternatesFor("/tools/")}
+>
+  <SimpleNav t={t} home={pathFor(locale, "/")} locale={locale} alternates={alternatesFor("/tools/")} />
+  <ToolsIndexPageContent t={t} />
+</Layout>

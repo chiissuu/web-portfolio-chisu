@@ -1,40 +1,23 @@
 ---
-// Same `.rd-page`/`.rd-section` shell as `ToolsPageContent.astro` and
-// `ServicesPageContent.astro` — this page is part of that same page-content
-// family, it just embeds a React island for its interactive body instead of
-// static markup. The island is mounted with `client:only="react"`: it never
+// The page is the shared tool shell with a React island inside. The island is mounted with `client:only="react"`: it never
 // renders on the server (no FFmpeg/DOM-only code ever runs during
 // SSR/build), and its own JS (including the dynamic `@ffmpeg/*` imports
 // inside `src/lib/videoConverter/ffmpegClient.ts`) is fetched only once
 // this component hydrates in the browser.
 import VideoConverter from "./VideoConverter/VideoConverter.tsx";
+import ToolPageShell from "./ToolPageShell.astro";
 
-const { t } = Astro.props;
+const { t, backHref } = Astro.props;
 const copy = t.videoConverter;
 ---
 
-<main class="rd-page">
-  <section class="rd-section rd-page-hero">
-    <h1 class="rd-title">{copy.title}</h1>
-    <p class="rd-note">{copy.intro}</p>
-  </section>
-
-<section class="rd-section rd-page-tool">
+<ToolPageShell
+  title={copy.title}
+  intro={copy.intro}
+  backHref={backHref}
+  backLabel={t.tools.page.backLabel}
+  notes={[copy.privacyNotice, copy.responsibleUseNotice]}
+  io="MP4 · WEBM · MOV · MKV · AVI → MP3 · MP4"
+>
   <VideoConverter client:only="react" copy={copy} />
-</section>
-</main>
-
-<style>
-  .rd-note {
-    color: var(--color-text-muted);
-  }
-
-  .rd-page-hero {
-    border-top: none;
-    padding-top: clamp(6rem, 12vw, 8rem);
-  }
-
-  .rd-page-tool {
-    padding-top: 0;
-  }
-</style>
+</ToolPageShell>

@@ -9,6 +9,10 @@
 //   - A single tool in view is shown wide; several flow as compact cards that
 //     centre, so a short last row is not left-aligned.
 //   - Without script every card is simply shown and the chips are hidden.
+//   - `view="all"` (the /tools/ page) opens on every tool, with an "All" chip first.
+//   - `allHref` (the home section) turns it into a short preview: only the
+//     featured tools, no chips and no "show all" button, plus a link to the page
+//     that lists every tool. The home page stays light however many tools exist.
 import { withBase } from "../lib/paths.js";
 import type { ToolItem, ToolsCatalogCopy } from "../lib/content-types";
 import ToolArt from "./ToolArt.astro";
@@ -20,18 +24,29 @@ interface Props {
   limit?: number;
   /** How many tools the "Featured" view shows at most. */
   featuredLimit?: number;
+  /** View the catalog opens on: the featured tools, or all of them. */
+  view?: "featured" | "all";
+  /** Home preview: link to the page with every tool (see the header comment). */
+  allHref?: string;
+  allLabel?: string;
 }
 
-const { items, copy, limit = 6, featuredLimit = 3 } = Astro.props as Props;
+const { items: allItems, copy, limit = 6, featuredLimit = 3, view = "featured", allHref, allLabel } = Astro.props as Props;
+const preview = !!allHref;
+// The preview shows only the featured tools (all of them if none is marked).
+const featuredItems = allItems.filter((item) => item.featured);
+const items = preview ? (featuredItems.length ? featuredItems : allItems).slice(0, featuredLimit) : allItems;
 
 // Featured first; `sort` is stable, so the written order is kept inside each group.
 const sorted = [...items].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
 const categories = [...new Set(sorted.map((item) => item.category).filter(Boolean))];
-const hasFeatured = sorted.some((item) => item.featured);
+const hasFeatured = sorted.some((item) => item.featured) && view === "featured";
 
 const word = (n: number, [one, many]: string[]) => (n === 1 ? one : many);
-const availableCount = items.filter((item) => item.state === "available").length;
-const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${availableCount} ${word(availableCount, copy.count.available)}`;
+// The counter always speaks of the whole collection, even in the preview.
+const availableCount = allItems.filter((item) => item.state === "available").length;
+const countText = `${allItems.length} ${word(allItems.length, copy.count.tools)} · ${availableCount} ${word(availableCount, copy.count.available)}`;
+const showChips = !preview && (categories.length > 1 || (hasFeatured && items.length > 1));
 ---
 
 <div
@@ -45,17 +60,20 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
   <div class="tc-bar">
     <p class="tc-count">{countText}</p>
 
-    {(categories.length > 1 || (hasFeatured && items.length > 1)) && (
+    {showChips && (
       <div class="tc-chips" role="group" aria-label={copy.categoriesLabel}>
         {hasFeatured && (
           <button type="button" class="tc-chip is-on" data-value="__featured" aria-pressed="true">{copy.filterFeatured}</button>
         )}
+        {view === "all" && (
+          <button type="button" class="tc-chip is-on" data-value="__all" aria-pressed="true">{copy.filterAll}</button>
+        )}
         {categories.map((category, index) => (
           <button
             type="button"
-            class:list={["tc-chip", { "is-on": !hasFeatured && index === 0 }]}
+            class:list={["tc-chip", { "is-on": !hasFeatured && view !== "all" && index === 0 }]}
             data-value={category}
-            aria-pressed={!hasFeatured && index === 0 ? "true" : "false"}
+            aria-pressed={!hasFeatured && view !== "all" && index === 0 ? "true" : "false"}
           >
             {category}
           </button>
@@ -94,7 +112,11 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
   </ul>
 
   <p class="tc-empty" hidden>{copy.emptyLabel}</p>
-  <button type="button" class="tc-more" hidden></button>
+  {preview ? (
+    <a class="tc-all" href={withBase(allHref)}>{allLabel}</a>
+  ) : (
+    <button type="button" class="tc-more" hidden></button>
+  )}
 </div>
 
 <style>
@@ -423,6 +445,33 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
     box-shadow: 0 4px 14px rgb(96 72 24 / 18%);
   }
 
+  /* Home preview: the link to the page with every tool, styled as the button above. */
+  .tc-all {
+    display: block;
+    width: fit-content;
+    margin: 1.6rem auto 0;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid #8f6c24;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 45%);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #5a420d;
+    text-decoration: none;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .tc-all:hover {
+    background: rgb(255 255 255 / 75%);
+    box-shadow: 0 4px 14px rgb(96 72 24 / 18%);
+  }
+
+  .tc-all:focus-visible {
+    outline: 2px solid #7a5a12;
+    outline-offset: 3px;
+  }
+
   @media (max-width: 640px) {
     .tc-card,
     .tc-card.is-wide {
@@ -453,6 +502,7 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
   // at most `featuredLimit` featured tools; a category shows its first `limit`
   // tools until the button expands the rest. One tool in view is shown wide.
   const FEATURED = "__featured";
+  const ALL = "__all";
 
   document.querySelectorAll<HTMLElement>("[data-tc]").forEach((root) => {
     const cards = Array.from(root.querySelectorAll<HTMLElement>(".tc-card"));
@@ -468,7 +518,7 @@ const countText = `${items.length} ${word(items.length, copy.count.tools)} · ${
     const apply = () => {
       const featured = current === FEATURED;
       const matches = cards.filter((card) =>
-        !current ? true : featured ? card.dataset.featured === "true" : card.dataset.cat === current
+        !current || current === ALL ? true : featured ? card.dataset.featured === "true" : card.dataset.cat === current
       );
       const shown = matches.slice(0, featured ? featuredLimit : expanded ? matches.length : limit);
       cards.forEach((card) => {

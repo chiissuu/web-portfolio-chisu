@@ -5,7 +5,7 @@ import { locales, pathFor } from "../lib/i18n";
 // language and points to all its versions (`xhtml:link`), which is what search
 // engines use to show the right language. Add a path here when a new page is
 // created (the 404 pages are deliberately left out).
-const paths = ["/", "/video-converters/"];
+const paths = ["/", "/tools/", "/tools/video-converter/", "/tools/background-remover/"];
 
 export const GET: APIRoute = ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;

@@ -1,0 +1,250 @@
+---
+// Shared layout of every tool page: name and description on the left, the tool
+// itself on the right, both visible without scrolling on a desktop screen.
+// The tool is passed as the slot. Colours follow the hero (black and gold); the
+// React islands pick them up through the same custom properties they already use.
+import ToolBackLink from "./ToolBackLink.astro";
+
+interface Props {
+  title: string;
+  intro: string;
+  backHref: string;
+  backLabel: string;
+  /** Short statements under the description (privacy, fair use). */
+  notes: string[];
+  /** What goes in and what comes out, e.g. "JPG · PNG → PNG". */
+  io: string;
+}
+
+const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
+---
+
+<main class="tool-page">
+  <div class="tool-layout">
+    <header class="tool-info">
+      <ToolBackLink href={backHref} label={backLabel} />
+      <h1 class="tool-title">{title}</h1>
+      <p class="tool-intro">{intro}</p>
+      <ul class="tool-notes">
+        {notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </header>
+
+    <section class="tool-frame" aria-label={title}>
+      <div class="tool-panel">
+        <p class="tool-io">{io}</p>
+        <div class="tool-body">
+          <slot />
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<style>
+  .tool-page {
+    --color-text: #f6f1e4;
+    --color-text-muted: rgb(246 241 228 / 74%);
+    --color-text-dim: rgb(246 241 228 / 58%);
+    --color-ink: #f6f1e4;
+    --color-paper: #15120c;
+    --color-surface: rgb(255 255 255 / 5%);
+    --color-border: rgb(224 197 139 / 24%);
+    --color-accent: #e0c58b;
+    --color-accent-soft: rgb(224 197 139 / 12%);
+    --theme-surface: rgb(255 255 255 / 4%);
+    --theme-surface-strong: rgb(255 255 255 / 5%);
+    --theme-border: rgb(224 197 139 / 24%);
+    --theme-text: #f6f1e4;
+    --cut: 1.4rem;
+
+    color-scheme: dark;
+    min-height: calc(100svh - 3.6rem);
+    padding: clamp(1.25rem, 4vh, 4rem) clamp(1.25rem, 5vw, 4rem) 1rem;
+    color: var(--color-text);
+    background:
+      radial-gradient(60% 75% at 68% 0%, rgb(190 150 55 / 30%), transparent 70%),
+      repeating-conic-gradient(from 150deg at 62% -18%, rgb(224 197 139 / 3.5%) 0 3deg, transparent 3deg 10deg),
+      #0d0b07;
+  }
+
+  .tool-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(1.5rem, 5vw, 5rem);
+    max-width: 78rem;
+    margin: 0 auto;
+  }
+
+  .tool-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  /* The gold bar of the hero, under the name of the tool. */
+  .tool-title::after {
+    content: "";
+    display: block;
+    width: 6rem;
+    height: 0.45rem;
+    margin-top: 1.1rem;
+    background: linear-gradient(90deg, #efd683, #b08a32 45%, #c19b3d 65%, #efd683);
+    clip-path: polygon(0.45rem 0, 100% 0, calc(100% - 0.45rem) 100%, 0 100%);
+  }
+
+  .tool-intro {
+    max-width: 46ch;
+    margin: 1.4rem 0 0;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .tool-notes {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 46ch;
+    margin: 1.6rem 0 0;
+    padding: 1.2rem 0 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-text-dim);
+  }
+
+  .tool-notes li {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+
+  .tool-notes li::before {
+    content: "";
+    position: absolute;
+    top: 0.42em;
+    left: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: #c19b3d;
+    transform: rotate(45deg);
+  }
+
+  /* Cut-corner frame with a metallic edge: the outer layer is the border. */
+  .tool-frame,
+  .tool-panel {
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+  }
+
+  .tool-frame {
+    padding: 2px;
+    background: linear-gradient(135deg, #efd683 4%, #7c6123 28%, #c19b3d 52%, #6d551f 74%, #efd683 96%);
+  }
+
+  .tool-panel {
+    background: linear-gradient(180deg, #1a160e, #100e09);
+  }
+
+  .tool-io {
+    margin: 0;
+    padding: 0.7rem 1.5rem 0.7rem calc(var(--cut) + 0.6rem);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #1a1406;
+    background: linear-gradient(180deg, #dfc357, #c19b3d 48%, #b08a32);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 60%);
+  }
+
+  .tool-body {
+    min-height: 21rem;
+    padding: clamp(1rem, 2.5vw, 1.6rem);
+  }
+
+  .tool-body :global(.rd-btn) {
+    border-radius: 0;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+
+  .tool-body :global(.rd-btn-primary) {
+    color: #1a1406;
+    background: linear-gradient(180deg, #dfc357, #c19b3d 48%, #b08a32);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 65%);
+  }
+
+  .tool-body :global(.rd-btn-ghost) {
+    color: var(--color-text);
+    background: rgb(255 255 255 / 8%);
+  }
+
+  /* A clipped box would hide its own focus ring. */
+  .tool-body :global(.rd-btn:focus-visible),
+  .tool-body :global(.rd-btn:focus-within) {
+    clip-path: none;
+    outline: 2px solid #f6f1e4;
+    outline-offset: 3px;
+  }
+
+  .tool-body :global(select) {
+    background: #191510;
+  }
+
+  .tool-body :global(figure img) {
+    max-height: clamp(11rem, calc(100svh - 28rem), 28rem);
+  }
+
+  /* The sticky bar above turns dark too, so the page reads as one piece. */
+  :global(body:has(.tool-page) .rd-simple-nav) {
+    background: rgb(13 11 7 / 90%);
+    border-bottom-color: rgb(224 197 139 / 22%);
+  }
+
+  :global(body:has(.tool-page) .rd-simple-nav a),
+  :global(body:has(.tool-page) .rd-simple-nav-links),
+  :global(body:has(.tool-page) .rd-simple-nav-lang) {
+    color: rgb(246 241 228 / 76%);
+  }
+
+  :global(body:has(.tool-page) .rd-simple-nav a:hover),
+  :global(body:has(.tool-page) .rd-simple-nav .rd-simple-nav-logo) {
+    color: #f6f1e4;
+  }
+
+  :global(body:has(.tool-page) .rd-simple-nav-lang .is-current) {
+    color: #e0c58b;
+  }
+
+  @media (max-width: 900px) {
+    .tool-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tool-page {
+      --cut: 1rem;
+      padding-top: 1.5rem;
+    }
+
+    .tool-intro {
+      margin-top: 1rem;
+    }
+
+    .tool-notes {
+      margin-top: 1rem;
+    }
+
+    .tool-body {
+      min-height: 0;
+    }
+  }
+</style>

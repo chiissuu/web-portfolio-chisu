@@ -1,0 +1,28 @@
+---
+// The shared tool shell with a React island. The island is mounted with
+// `client:only="react"`, so nothing of the tool (React code, ONNX Runtime, the
+// model) is downloaded or run until this page is opened; even then the model
+// and the WebAssembly runtime wait for the "Remove the background" button.
+import type { BackgroundRemoverSectionContent, ToolsSectionContent } from "../lib/content-types";
+import BackgroundRemover from "./BackgroundRemover/BackgroundRemover.tsx";
+import ToolPageShell from "./ToolPageShell.astro";
+
+interface Props {
+  t: BackgroundRemoverSectionContent & { tools: { page: Pick<ToolsSectionContent["tools"]["page"], "backLabel"> } };
+  backHref: string;
+}
+
+const { t, backHref } = Astro.props as Props;
+const copy = t.backgroundRemover;
+---
+
+<ToolPageShell
+  title={copy.title}
+  intro={copy.intro}
+  backHref={backHref}
+  backLabel={t.tools.page.backLabel}
+  notes={[copy.privacyNotice, copy.responsibleUseNotice]}
+  io="JPG · PNG · WEBP → PNG"
+>
+  <BackgroundRemover client:only="react" copy={copy} />
+</ToolPageShell>

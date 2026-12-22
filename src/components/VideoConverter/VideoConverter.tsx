@@ -174,20 +174,25 @@ export default function VideoConverter({ copy }: VideoConverterProps) {
     setShowMemoryWarning(false);
   }, []);
 
+  // Changing an option after a conversion offers to convert the same file again.
+  const discardResult = () => {
+    if (stage !== "done") return;
+    setResultUrl(null);
+    setResultFileName(null);
+    setProgressRatio(null);
+    setStage("file-ready");
+  };
+
   const isBusy = BUSY_STAGES.includes(stage);
 
   return (
     <div className={styles.root}>
-      <div className={styles.notices}>
-        <p className={`glass-panel ${styles.notice}`}>{copy.privacyNotice}</p>
-        <p className={`glass-panel ${styles.notice}`}>{copy.responsibleUseNotice}</p>
-        {showMemoryWarning && (
-          <p className={`glass-panel ${styles.notice}`} role="status" aria-live="polite">
-            <span className={styles.noticeMark}>{copy.labels.warning}</span>
-            {copy.memoryWarning}
-          </p>
-        )}
-      </div>
+      {showMemoryWarning && (
+        <p className={`glass-panel ${styles.notice}`} role="status" aria-live="polite">
+          <span className={styles.noticeMark}>{copy.labels.warning}</span>
+          {copy.memoryWarning}
+        </p>
+      )}
 
       {note && (
         <p className={`glass-panel ${styles.notice}`} role="status" aria-live="assertive">
@@ -209,8 +214,14 @@ export default function VideoConverter({ copy }: VideoConverterProps) {
             format={outputFormat}
             bitrate={mp3Bitrate}
             disabled={isBusy}
-            onFormatChange={setOutputFormat}
-            onBitrateChange={setMp3Bitrate}
+            onFormatChange={(format) => {
+              discardResult();
+              setOutputFormat(format);
+            }}
+            onBitrateChange={(bitrate) => {
+              discardResult();
+              setMp3Bitrate(bitrate);
+            }}
           />
 
           {stage === "file-ready" && (

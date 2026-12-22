@@ -4,12 +4,12 @@ import react from "@astrojs/react";
 
 // `site` is the production domain: it feeds the canonical URL, the Open Graph
 // / Twitter share card, sitemap.xml and robots.txt. Routes in this project are
-// flat (/ and /video-converters/) and the site lives at the domain root, so no
-// `base` prefix is needed.
+// simple (/, /tools/ and one page per tool under /tools/) and the site lives at
+// the domain root, so no `base` prefix is needed.
 //
-// `react()` is only needed for the video converter tool
-// (`src/components/VideoConverter/*.tsx`, mounted with `client:only="react"`
-// from `src/components/VideoConverterPageContent.astro`) — no other part of
+// `react()` is only needed for the tools that are interactive
+// (`src/components/VideoConverter/*.tsx` and `src/components/BackgroundRemover/*.tsx`,
+// mounted with `client:only="react"` from their own page) — no other part of
 // the site uses React, every other component stays a plain `.astro` file.
 export default defineConfig({
   site: "https://chiissuu.com",
@@ -17,7 +17,7 @@ export default defineConfig({
   // (static build). Astro adds the hashes of its own inline scripts/styles;
   // what the site loads besides itself is listed here:
   //  - Google Fonts (stylesheet + font files),
-  //  - 'wasm-unsafe-eval' to compile the FFmpeg WebAssembly core,
+  //  - 'wasm-unsafe-eval' to compile the WebAssembly of FFmpeg and ONNX Runtime,
   //  - blob: for the converter's worker and its input/output files,
   //  - 'unsafe-inline' only for style attributes (style-src-attr), because
   //    GSAP and the components set `style="..."`; it does not cover <style>

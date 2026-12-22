@@ -26,6 +26,40 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The video converter used to live at /video-converters/; keep old links working.
+[[redirects]]
+  from = "/video-converters"
+  to = "/tools/video-converter/"
+  status = 301
+
+[[redirects]]
+  from = "/video-converters/"
+  to = "/tools/video-converter/"
+  status = 301
+
+[[redirects]]
+  from = "/en/video-converters"
+  to = "/en/tools/video-converter/"
+  status = 301
+
+[[redirects]]
+  from = "/en/video-converters/"
+  to = "/en/tools/video-converter/"
+  status = 301
+
+# The background remover's model and WebAssembly runtime are big and rarely
+# change: let the browser keep them for a month so a second visit does not
+# download them again. (If one of those files is ever replaced, rename it.)
+[[headers]]
+  for = "/models/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/ort/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
 # Languages: Spanish is the root, English lives under /en/.
 # /es/ is not a real page: send it to the root so there is a single Spanish URL.
 [[redirects]]

@@ -384,7 +384,13 @@ const es = {
     page: {
       eyebrow: "Utilidades personales",
       title: "Tools",
-      intro: "Plantilla visual de herramientas propias. Se irán añadiendo a medida que estén listas.",
+      seo: {
+        title: "Tools",
+        description:
+          "Herramientas gratuitas que funcionan en tu navegador: conversor de vídeo a MP3/MP4 y quitafondos de imágenes. Nada se sube a ningún servidor.",
+      },
+      intro: "Herramientas que se ejecutan en tu navegador: tus archivos no se suben a ningún servidor. Cada una carga solo lo que necesita cuando la abres, así que esta página y la portada son ligeras.",
+      backLabel: "← Todas las tools",
       items: [
         {
           title: "Conversor de vídeo a MP3 / MP4",
@@ -397,7 +403,20 @@ const es = {
           category: "Vídeo",
           featured: true,
           art: "video",
-          href: "/video-converters/",
+          href: "/tools/video-converter/",
+        },
+        {
+          title: "Quitafondos de imágenes",
+          status: "Disponible",
+          text:
+            "Quita el fondo de una foto y descarga un PNG transparente. Un modelo de IA (MODNet) se ejecuta en tu navegador: la imagen no sale de tu dispositivo.",
+          tags: ["Imagen", "IA", "Local"],
+          cta: "Abrir quitafondos",
+          state: "available",
+          category: "Imagen",
+          featured: true,
+          art: "image",
+          href: "/tools/background-remover/",
         },
       ],
     },
@@ -453,13 +472,15 @@ const es = {
         "Pequeñas herramientas personales que nacen de necesidades concretas: sencillas, accesibles y transparentes. La colección crece poco a poco.",
       catalog: {
         filterFeatured: "Destacadas",
+        filterAll: "Todas",
         categoriesLabel: "Filtrar por categoría",
         moreLabel: "Ver todas ({n})",
         lessLabel: "Ver menos",
         emptyLabel: "No hay herramientas con ese filtro.",
         count: { tools: ["herramienta", "herramientas"], available: ["disponible", "disponibles"] },
       },
-      ctaLabel: "Ir a la página de herramientas",
+      ctaLabel: "Ver todas las tools",
+      href: "/tools/",
     },
   },
   contact: {
@@ -632,6 +653,57 @@ const es = {
     },
     memoryWarning:
       "Este archivo es grande para un dispositivo móvil o con poca memoria. La conversión puede ir lenta o fallar.",
+  },
+  backgroundRemover: {
+    seo: {
+      title: "Quitafondos de imágenes",
+      description:
+        "Quita el fondo de una foto y descarga un PNG transparente, todo en tu navegador. Nada se sube a ningún servidor.",
+    },
+    eyebrow: "Herramientas",
+    title: "Quitafondos",
+    intro:
+      "Quita el fondo de una foto y descarga un PNG transparente. Está pensado para retratos y fotos de personas: un modelo de IA (MODNet) se descarga una sola vez, unos 7 MB, y se ejecuta en tu navegador.",
+    privacyNotice:
+      "Tu imagen se procesa únicamente en tu navegador y no se sube a ningún servidor.",
+    responsibleUseNotice:
+      "Procesa únicamente imágenes propias o imágenes para las que tengas autorización de uso.",
+    labels: {
+      error: "Error",
+      warning: "Aviso",
+    },
+    dropzone: {
+      label: "Arrastra una imagen aquí o haz clic para seleccionarla",
+      hint: "JPG, PNG o WebP · Máximo 20 MB · Funciona mejor con personas",
+      button: "Seleccionar imagen",
+      dragActive: "Suelta la imagen para cargarla",
+    },
+    actions: {
+      remove: "Quitar el fondo",
+      download: "Descargar PNG",
+      reset: "Probar con otra imagen",
+    },
+    status: {
+      loadingEngine: "Descargando el modelo, unos 7 MB (solo la primera vez)…",
+      processing: "Quitando el fondo…",
+      done: "Listo: el fondo se ha quitado.",
+    },
+    preview: {
+      original: "Original",
+      result: "Sin fondo",
+    },
+    errors: {
+      tooLarge: "La imagen supera el tamaño máximo permitido (20 MB).",
+      unsupportedFormat: "Este archivo no parece una imagen compatible. Prueba con JPG, PNG o WebP.",
+      emptyFile: "El archivo está vacío o no se ha podido leer.",
+      decodeFailed: "Tu navegador no ha podido leer esta imagen. Prueba con otro archivo.",
+      engineLoadFailed:
+        "No se pudo cargar el modelo local. Comprueba tu conexión e inténtalo de nuevo.",
+      processingFailed:
+        "Ha ocurrido un error al quitar el fondo. Prueba con otra imagen o con una más pequeña.",
+    },
+    fileSuffix: "sin-fondo",
+    credits: "Modelo MODNet (licencia Apache-2.0) ejecutado con ONNX Runtime Web.",
   },
   notFound: {
     seo: {
@@ -1012,7 +1084,13 @@ const en = {
     page: {
       eyebrow: "Personal utilities",
       title: "Tools",
-      intro: "A visual template of my own tools. More will be added as they're ready.",
+      seo: {
+        title: "Tools",
+        description:
+          "Free tools that work in your browser: a video to MP3/MP4 converter and an image background remover. Nothing is uploaded to any server.",
+      },
+      intro: "Tools that run in your browser: your files are never uploaded to any server. Each one loads only what it needs when you open it, so this page and the home page stay light.",
+      backLabel: "← All tools",
       items: [
         {
           title: "Video converter to MP3 / MP4",
@@ -1025,7 +1103,20 @@ const en = {
           category: "Video",
           featured: true,
           art: "video",
-          href: "/en/video-converters/",
+          href: "/en/tools/video-converter/",
+        },
+        {
+          title: "Image background remover",
+          status: "Available",
+          text:
+            "Remove the background from a photo and download a transparent PNG. An AI model (MODNet) runs in your browser: the image never leaves your device.",
+          tags: ["Image", "AI", "Local"],
+          cta: "Open background remover",
+          state: "available",
+          category: "Image",
+          featured: true,
+          art: "image",
+          href: "/en/tools/background-remover/",
         },
       ],
     },
@@ -1081,13 +1172,15 @@ const en = {
         "Small personal tools that start from concrete needs: simple, accessible and transparent. The collection grows little by little.",
       catalog: {
         filterFeatured: "Featured",
+        filterAll: "All",
         categoriesLabel: "Filter by category",
         moreLabel: "Show all ({n})",
         lessLabel: "Show less",
         emptyLabel: "No tools match this filter.",
         count: { tools: ["tool", "tools"], available: ["available", "available"] },
       },
-      ctaLabel: "Go to the tools page",
+      ctaLabel: "See all tools",
+      href: "/en/tools/",
     },
   },
   contact: {
@@ -1109,9 +1202,9 @@ const en = {
     formTitle: "Or leave me a message",
     links: {
       email: "jesusleonromero233@gmail.com",
-      cv: "/assets/cv/CV-Jesus-Leon-Romero.pdf",
-      cvButton: "View CV (Spanish)",
-      cvAria: "View CV (Spanish), PDF, opens in a new tab",
+      cv: "/assets/cv/CV-Jesus-Leon-Romero-EN.pdf",
+      cvButton: "View CV",
+      cvAria: "View CV (PDF, opens in a new tab)",
       github: "https://github.com/chiissuu",
       githubLabel: "GitHub",
       linktree: "https://linktr.ee/chiissuu",
@@ -1260,6 +1353,57 @@ const en = {
     },
     memoryWarning:
       "This file is large for a mobile or low-memory device. Conversion may be slow or fail.",
+  },
+  backgroundRemover: {
+    seo: {
+      title: "Image background remover",
+      description:
+        "Remove the background from a photo and download a transparent PNG, entirely in your browser. Nothing is uploaded to any server.",
+    },
+    eyebrow: "Tools",
+    title: "Background remover",
+    intro:
+      "Remove the background from a photo and download a transparent PNG. It is meant for portraits and photos of people: an AI model (MODNet) downloads once, about 7 MB, and runs in your browser.",
+    privacyNotice:
+      "Your image is processed only in your browser and is never uploaded to any server.",
+    responsibleUseNotice:
+      "Only process images you own or have permission to use.",
+    labels: {
+      error: "Error",
+      warning: "Notice",
+    },
+    dropzone: {
+      label: "Drag an image here or click to select one",
+      hint: "JPG, PNG or WebP · Max 20 MB · Works best with people",
+      button: "Select image",
+      dragActive: "Drop the image to load it",
+    },
+    actions: {
+      remove: "Remove the background",
+      download: "Download PNG",
+      reset: "Try another image",
+    },
+    status: {
+      loadingEngine: "Downloading the model, about 7 MB (first time only)…",
+      processing: "Removing the background…",
+      done: "Done: the background has been removed.",
+    },
+    preview: {
+      original: "Original",
+      result: "No background",
+    },
+    errors: {
+      tooLarge: "The image exceeds the maximum allowed size (20 MB).",
+      unsupportedFormat: "This file doesn't look like a supported image. Try JPG, PNG or WebP.",
+      emptyFile: "The file is empty or could not be read.",
+      decodeFailed: "Your browser could not read this image. Try another file.",
+      engineLoadFailed:
+        "The local model could not be loaded. Check your connection and try again.",
+      processingFailed:
+        "Something went wrong while removing the background. Try another image or a smaller one.",
+    },
+    fileSuffix: "no-background",
+    credits: "MODNet model (Apache-2.0 licence) running on ONNX Runtime Web.",
   },
   notFound: {
     seo: {
