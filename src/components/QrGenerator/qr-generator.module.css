@@ -1,0 +1,36 @@
+.code {
+  display: block;
+  width: min(100%, 17.5rem);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Same room as the code, so nothing jumps when it appears. */
+.empty {
+  display: grid;
+  place-items: center;
+  width: min(100%, 17.5rem);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 1rem;
+  border: 1.5px dashed var(--color-border);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+/* The two downloads side by side, the rest underneath. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  width: min(100%, 22rem);
+}
+
+.actions > a {
+  flex: 1 1 8rem;
+  justify-content: center;
+  padding-inline: 0.6rem;
+  white-space: nowrap;
+}

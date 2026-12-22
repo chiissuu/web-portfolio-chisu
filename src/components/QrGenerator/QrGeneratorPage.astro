@@ -1,0 +1,13 @@
+---
+import ToolPage from "../ToolPage.astro";
+import QrGenerator from "./QrGenerator.tsx";
+import tool from "../../content/tools/qr-generator.js";
+import type { Locale } from "../../lib/i18n";
+
+const { locale } = Astro.props as { locale: Locale };
+const copy = tool.page[locale];
+---
+
+<ToolPage locale={locale} slug={tool.slug} copy={copy} wide>
+  <QrGenerator client:only="react" copy={copy} />
+</ToolPage>
