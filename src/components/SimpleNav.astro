@@ -47,13 +47,13 @@ const navItems = [
       {locale === "es" ? (
         <span class="is-current" lang="es" aria-current="true">ES</span>
       ) : (
-        <a href={alternates.es} hreflang="es" lang="es" aria-label={t.hero.language.toEs}>ES</a>
+        <a href={alternates.es} hreflang="es" aria-label={t.hero.language.toEs}>ES</a>
       )}
       <span aria-hidden="true">|</span>
       {locale === "en" ? (
         <span class="is-current" lang="en" aria-current="true">EN</span>
       ) : (
-        <a href={alternates.en} hreflang="en" lang="en" aria-label={t.hero.language.toEn}>EN</a>
+        <a href={alternates.en} hreflang="en" aria-label={t.hero.language.toEn}>EN</a>
       )}
     </div>
   )}

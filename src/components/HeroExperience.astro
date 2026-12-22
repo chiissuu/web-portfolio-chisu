@@ -356,7 +356,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
           opt.code === locale ? (
             <span class="hx-lang-opt is-current" lang={opt.code} aria-current="true">{opt.label}</span>
           ) : (
-            <a class="hx-lang-opt" href={opt.href} hreflang={opt.code} lang={opt.code} aria-label={opt.aria} data-lang-link>{opt.label}</a>
+            <a class="hx-lang-opt" href={opt.href} hreflang={opt.code} aria-label={opt.aria} data-lang-link>{opt.label}</a>
           ),
         ])}
       </div>
@@ -453,7 +453,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
             opt.code === locale ? (
               <span class="hx-lang-opt is-current" lang={opt.code} aria-current="true">{opt.label}</span>
             ) : (
-              <a class="hx-lang-opt" href={opt.href} hreflang={opt.code} lang={opt.code} aria-label={opt.aria} data-lang-link>{opt.label}</a>
+              <a class="hx-lang-opt" href={opt.href} hreflang={opt.code} aria-label={opt.aria} data-lang-link>{opt.label}</a>
             ),
           ])}
         </div>
@@ -465,7 +465,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         data-on={t.hero.motion.on}
         data-off={t.hero.motion.off}
         aria-pressed="true"
-        aria-label={t.hero.motion.aria}
       >
         <span class="hx-motion-label">{t.hero.motion.label}:</span>
         <span class="hx-motion-state">{t.hero.motion.on}</span>
@@ -518,7 +517,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
   data-on={t.hero.motion.on}
   data-off={t.hero.motion.off}
   aria-pressed="true"
-  aria-label={t.hero.motion.aria}
 >
   <span class="hx-motion-label">{t.hero.motion.label}:</span>
   <span class="hx-motion-state">{t.hero.motion.on}</span>
@@ -535,7 +533,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       opt.code === locale ? (
         <span class="hx-lang-opt is-current" lang={opt.code} aria-current="true">{opt.label}</span>
       ) : (
-        <a class="hx-lang-opt" href={opt.href} hreflang={opt.code} lang={opt.code} aria-label={opt.aria} data-lang-link>{opt.label}</a>
+        <a class="hx-lang-opt" href={opt.href} hreflang={opt.code} aria-label={opt.aria} data-lang-link>{opt.label}</a>
       ),
     ])}
   </nav>
@@ -3126,7 +3124,8 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
   @media (max-width: 899px) {
     /* The animations pill: sparkles + switch. The word and its yes/no are kept
-       for screen readers (aria-label) and for the other copies of the button. */
+       for screen readers (aria-label: with no visible text, this copy needs it)
+       and for the other copies of the button. */
     .hx-top-tools .hx-motion-state {
       display: none;
     }
