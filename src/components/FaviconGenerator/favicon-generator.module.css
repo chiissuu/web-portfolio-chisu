@@ -1,0 +1,42 @@
+/* A browser tab, to see the icon where it will live. */
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 16rem);
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px 10px 0 0;
+  background: #f1f1f4;
+  font-size: 0.82rem;
+  color: #22222a;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.6rem;
+}
+
+.sizes figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.sizes img {
+  /* Shows through transparent icons. */
+  background: repeating-conic-gradient(#1d1a13 0 25%, #3a3426 0 50%) 0 0 / 12px 12px;
+}
+
+.sizes figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.snippet {
+  min-height: 6.5rem !important;
+}
