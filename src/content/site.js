@@ -9,6 +9,8 @@
 // prepared so a future locale switcher can consume it directly, typed
 // identically to `content.es`.
 
+import { toolCards } from "./tools/index.js";
+
 const es = {
   // Mini-game (src/components/AimTrainer.astro). Delete this block, its twin
   // in `en` and the component to remove it.
@@ -387,7 +389,7 @@ const es = {
       seo: {
         title: "Tools",
         description:
-          "Herramientas gratuitas que funcionan en tu navegador: conversor de vídeo a MP3/MP4 y quitafondos de imágenes. Nada se sube a ningún servidor.",
+          "Herramientas gratuitas de vídeo e imagen que funcionan en tu navegador. Nada se sube a ningún servidor.",
       },
       intro: "Herramientas que se ejecutan en tu navegador: tus archivos no se suben a ningún servidor. Cada una carga solo lo que necesita cuando la abres, así que esta página y la portada son ligeras.",
       backLabel: "← Todas las tools",
@@ -594,12 +596,14 @@ const es = {
     },
     eyebrow: "Herramientas",
     title: "Conversor de vídeo",
-    intro:
-      "Extrae el audio de un vídeo como MP3 o conviértelo a un MP4 compatible con H.264/AAC. Todo el procesamiento ocurre en tu navegador, con FFmpeg compilado a WebAssembly.",
-    privacyNotice:
-      "Tus archivos se procesan únicamente en tu navegador y no se suben a ningún servidor.",
-    responsibleUseNotice:
-      "Procesa únicamente archivos propios o archivos para los que tengas autorización de uso.",
+    intro: "Saca el audio en MP3 o convierte tu vídeo a MP4.",
+    notes: [
+      "MP3 a 128, 192 o 256 kbps. El MP4 usa H.264 y AAC, que reproducen casi todos los dispositivos.",
+      "Admite MP4, WebM, MOV, MKV, AVI, M4V y OGV, hasta 200 MB y 15 minutos.",
+      "Ves el progreso y puedes cancelar. La primera vez descarga el motor (FFmpeg), unos 10 MB.",
+      "Privado: el vídeo se procesa en tu navegador y no se sube a ningún servidor.",
+      "Usa solo archivos propios o que tengas permiso para usar.",
+    ],
     labels: {
       error: "Error",
       warning: "Aviso",
@@ -608,6 +612,8 @@ const es = {
       label: "Arrastra un vídeo aquí o haz clic para seleccionarlo",
       hint: "Formatos de vídeo habituales · Máximo 200 MB · Máximo 15 minutos",
       button: "Seleccionar archivo",
+      example: "Probar con un ejemplo",
+      exampleError: "No se ha podido cargar el ejemplo. Vuelve a intentarlo.",
       dragActive: "Suelta el archivo para cargarlo",
     },
     fileInfo: {
@@ -649,6 +655,7 @@ const es = {
       engineLoadFailed:
         "No se pudo cargar el motor de conversión local. Comprueba tu conexión e inténtalo de nuevo.",
       conversionFailed: "Ha ocurrido un error durante la conversión. Prueba con otro archivo.",
+      noAudio: "Este vídeo no tiene sonido, así que no hay audio que sacar. Puedes convertirlo a MP4.",
       alreadyConverting: "Ya hay una conversión en curso.",
     },
     memoryWarning:
@@ -662,12 +669,14 @@ const es = {
     },
     eyebrow: "Herramientas",
     title: "Quitafondos",
-    intro:
-      "Quita el fondo de una foto y descarga un PNG transparente. Está pensado para retratos y fotos de personas: un modelo de IA (MODNet) se descarga una sola vez, unos 7 MB, y se ejecuta en tu navegador.",
-    privacyNotice:
-      "Tu imagen se procesa únicamente en tu navegador y no se sube a ningún servidor.",
-    responsibleUseNotice:
-      "Procesa únicamente imágenes propias o imágenes para las que tengas autorización de uso.",
+    intro: "Quita el fondo de una foto y descarga un PNG transparente.",
+    notes: [
+      "Funciona mejor con retratos y fotos de personas.",
+      "Usa un modelo de IA (MODNet). La primera vez descarga unos 10 MB.",
+      "Admite JPG, PNG y WebP de hasta 20 MB. El PNG sale con un máximo de 4096 px de lado.",
+      "Privado: la imagen se procesa en tu navegador y no se sube a ningún servidor.",
+      "Usa solo imágenes propias o que tengas permiso para usar.",
+    ],
     labels: {
       error: "Error",
       warning: "Aviso",
@@ -676,6 +685,8 @@ const es = {
       label: "Arrastra una imagen aquí o haz clic para seleccionarla",
       hint: "JPG, PNG o WebP · Máximo 20 MB · Funciona mejor con personas",
       button: "Seleccionar imagen",
+      example: "Probar con un ejemplo",
+      exampleError: "No se ha podido cargar el ejemplo. Vuelve a intentarlo.",
       dragActive: "Suelta la imagen para cargarla",
     },
     actions: {
@@ -684,9 +695,10 @@ const es = {
       reset: "Probar con otra imagen",
     },
     status: {
-      loadingEngine: "Descargando el modelo, unos 7 MB (solo la primera vez)…",
+      loadingEngine: "Descargando el modelo, unos 10 MB (solo la primera vez)…",
       processing: "Quitando el fondo…",
       done: "Listo: el fondo se ha quitado.",
+      nothingFound: "No se ha encontrado ninguna persona, así que el PNG ha salido casi vacío. Prueba con una foto donde se vea bien a alguien.",
     },
     preview: {
       original: "Original",
@@ -697,6 +709,7 @@ const es = {
       unsupportedFormat: "Este archivo no parece una imagen compatible. Prueba con JPG, PNG o WebP.",
       emptyFile: "El archivo está vacío o no se ha podido leer.",
       decodeFailed: "Tu navegador no ha podido leer esta imagen. Prueba con otro archivo.",
+      heic: "Las fotos HEIC del iPhone no se pueden abrir aquí. Guárdala o compártela como JPG y vuelve a probar.",
       engineLoadFailed:
         "No se pudo cargar el modelo local. Comprueba tu conexión e inténtalo de nuevo.",
       processingFailed:
@@ -1087,7 +1100,7 @@ const en = {
       seo: {
         title: "Tools",
         description:
-          "Free tools that work in your browser: a video to MP3/MP4 converter and an image background remover. Nothing is uploaded to any server.",
+          "Free video and image tools that work in your browser. Nothing is uploaded to any server.",
       },
       intro: "Tools that run in your browser: your files are never uploaded to any server. Each one loads only what it needs when you open it, so this page and the home page stay light.",
       backLabel: "← All tools",
@@ -1294,12 +1307,14 @@ const en = {
     },
     eyebrow: "Tools",
     title: "Video converter",
-    intro:
-      "Extract a video's audio as MP3 or convert it to an H.264/AAC-compatible MP4. All processing happens in your browser, powered by FFmpeg compiled to WebAssembly.",
-    privacyNotice:
-      "Your files are processed only in your browser and are never uploaded to any server.",
-    responsibleUseNotice:
-      "Only process files you own or have permission to use.",
+    intro: "Extract the audio as MP3 or convert your video to MP4.",
+    notes: [
+      "MP3 at 128, 192 or 256 kbps. The MP4 uses H.264 and AAC, which almost every device plays.",
+      "Accepts MP4, WebM, MOV, MKV, AVI, M4V and OGV, up to 200 MB and 15 minutes.",
+      "You see the progress and can cancel. The first time it downloads the engine (FFmpeg), about 10 MB.",
+      "Private: the video is processed in your browser and is never uploaded to any server.",
+      "Only use files you own or have permission to use.",
+    ],
     labels: {
       error: "Error",
       warning: "Notice",
@@ -1308,6 +1323,8 @@ const en = {
       label: "Drag a video here or click to select one",
       hint: "Common video formats · 200 MB maximum · 15 minutes maximum",
       button: "Select file",
+      example: "Try an example",
+      exampleError: "The example could not be loaded. Try again.",
       dragActive: "Drop the file to load it",
     },
     fileInfo: {
@@ -1349,6 +1366,7 @@ const en = {
       engineLoadFailed:
         "Couldn't load the local conversion engine. Check your connection and try again.",
       conversionFailed: "Something went wrong during conversion. Try another file.",
+      noAudio: "This video has no sound, so there is no audio to extract. You can convert it to MP4.",
       alreadyConverting: "A conversion is already in progress.",
     },
     memoryWarning:
@@ -1362,12 +1380,14 @@ const en = {
     },
     eyebrow: "Tools",
     title: "Background remover",
-    intro:
-      "Remove the background from a photo and download a transparent PNG. It is meant for portraits and photos of people: an AI model (MODNet) downloads once, about 7 MB, and runs in your browser.",
-    privacyNotice:
-      "Your image is processed only in your browser and is never uploaded to any server.",
-    responsibleUseNotice:
-      "Only process images you own or have permission to use.",
+    intro: "Remove a photo's background and download a transparent PNG.",
+    notes: [
+      "Works best with portraits and photos of people.",
+      "It uses an AI model (MODNet). The first time it downloads about 10 MB.",
+      "Accepts JPG, PNG and WebP up to 20 MB. The PNG is at most 4096 px on its longest side.",
+      "Private: the image is processed in your browser and is never uploaded to any server.",
+      "Only use images you own or have permission to use.",
+    ],
     labels: {
       error: "Error",
       warning: "Notice",
@@ -1376,6 +1396,8 @@ const en = {
       label: "Drag an image here or click to select one",
       hint: "JPG, PNG or WebP · Max 20 MB · Works best with people",
       button: "Select image",
+      example: "Try an example",
+      exampleError: "The example could not be loaded. Try again.",
       dragActive: "Drop the image to load it",
     },
     actions: {
@@ -1384,9 +1406,10 @@ const en = {
       reset: "Try another image",
     },
     status: {
-      loadingEngine: "Downloading the model, about 7 MB (first time only)…",
+      loadingEngine: "Downloading the model, about 10 MB (first time only)…",
       processing: "Removing the background…",
       done: "Done: the background has been removed.",
+      nothingFound: "No person was found, so the PNG came out almost empty. Try a photo where someone is clearly visible.",
     },
     preview: {
       original: "Original",
@@ -1397,6 +1420,7 @@ const en = {
       unsupportedFormat: "This file doesn't look like a supported image. Try JPG, PNG or WebP.",
       emptyFile: "The file is empty or could not be read.",
       decodeFailed: "Your browser could not read this image. Try another file.",
+      heic: "iPhone HEIC photos can't be opened here. Save or share it as JPG and try again.",
       engineLoadFailed:
         "The local model could not be loaded. Check your connection and try again.",
       processingFailed:
@@ -1416,5 +1440,9 @@ const en = {
     cta: "Back to home",
   },
 };
+
+// Tools with their own file (src/content/tools/) add their cards here.
+es.tools.page.items.push(...toolCards("es"));
+en.tools.page.items.push(...toolCards("en"));
 
 export const content = { es, en };

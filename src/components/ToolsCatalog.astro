@@ -88,13 +88,10 @@ const showChips = !preview && (categories.length > 1 || (hasFeatured && items.le
         class:list={["tc-card", { "is-link": !!item.href }]}
         data-cat={item.category}
         data-featured={item.featured ? "true" : "false"}
-        data-state={item.state}
       >
         <div class="tc-art" aria-hidden="true"><ToolArt kind={item.art} /></div>
         <div class="tc-body">
-          <p class="tc-meta" data-state={item.state}>
-            <i class="tc-led" aria-hidden="true"></i>{item.status}<span class="tc-sep" aria-hidden="true">·</span><span class="tc-cat">{item.category}</span>
-          </p>
+          <p class="tc-meta">{item.category}</p>
           <h3 class="tc-title">
             {item.href ? <a class="tc-link" href={withBase(item.href)}>{item.title}</a> : item.title}
           </h3>
@@ -121,9 +118,6 @@ const showChips = !preview && (categories.length > 1 || (hasFeatured && items.le
 
 <style>
   .tc {
-    --tc-available: #3f8f4a;
-    --tc-building: #c8921f;
-    --tc-soon: #8c8576;
     margin-top: clamp(0.4rem, 1.5vw, 1rem);
   }
 
@@ -193,33 +187,6 @@ const showChips = !preview && (categories.length > 1 || (hasFeatured && items.le
   .tc-more:focus-visible {
     outline: 2px solid #7a5a12;
     outline-offset: 3px;
-  }
-
-  .tc-led {
-    display: inline-block;
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-right: 0.4rem;
-    border-radius: 50%;
-    background: var(--tc-led, var(--tc-soon));
-    box-shadow: 0 0 6px var(--tc-led, transparent);
-  }
-
-  .tc-chip .tc-led {
-    margin-right: 0;
-  }
-
-  [data-state="available"] {
-    --tc-led: var(--tc-available);
-  }
-
-  [data-state="building"] {
-    --tc-led: var(--tc-building);
-  }
-
-  [data-state="soon"] {
-    --tc-led: var(--tc-soon);
   }
 
   /* --- Cards ------------------------------------------------------------ */
@@ -292,21 +259,11 @@ const showChips = !preview && (categories.length > 1 || (hasFeatured && items.le
   }
 
   .tc-meta {
-    display: flex;
-    align-items: center;
     margin: 0 0 0.35rem;
     font-family: var(--font-mono);
     font-size: 0.66rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--theme-text-muted);
-  }
-
-  .tc-sep {
-    margin-inline: 0.5em;
-  }
-
-  .tc-cat {
     color: var(--theme-accent, var(--color-brand-gold));
   }
 

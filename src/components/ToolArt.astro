@@ -2,12 +2,16 @@
 // Gold line icons for the tool cards of the home page, one motif per `art`
 // value (see ToolItem). Square (120x120) so the same drawing works as a small
 // badge and as the large icon of a featured tool. Decorative: the card's text
-// says what the tool is. Unknown values draw a generic gear.
+// says what the tool is. Tools with their own file bring their icon with them;
+// unknown values draw a generic gear.
+import { toolIcons } from "../content/tools/index.js";
+
 interface Props {
   kind?: string;
 }
 
 const { kind } = Astro.props as Props;
+const custom: string | undefined = kind ? toolIcons[kind] : undefined;
 const teeth = Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2);
 ---
 
@@ -22,6 +26,7 @@ const teeth = Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2);
   focusable="false"
   aria-hidden="true"
 >
+  {custom && <g set:html={custom} />}
   {kind === "video" && (
     <>
       <rect x="8" y="26" width="62" height="48" rx="8" />
@@ -53,7 +58,7 @@ const teeth = Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2);
       <path d="M92 26v12M86 32h12" stroke-opacity="0.8" />
     </>
   )}
-  {kind !== "video" && kind !== "social" && kind !== "image" && (
+  {!custom && kind !== "video" && kind !== "social" && kind !== "image" && (
     <>
       <circle cx="60" cy="60" r="18" />
       <circle cx="60" cy="60" r="6" fill="currentColor" fill-opacity="0.45" />

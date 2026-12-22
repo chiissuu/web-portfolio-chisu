@@ -1,9 +1,13 @@
 ---
 // Shared layout of every tool page: name and description on the left, the tool
 // itself on the right, both visible without scrolling on a desktop screen.
+// A short video of the tool in use sits under the description, and the other
+// tools and the contact links close the page.
 // The tool is passed as the slot. Colours follow the hero (black and gold); the
 // React islands pick them up through the same custom properties they already use.
 import ToolBackLink from "./ToolBackLink.astro";
+import { content } from "../content/site.js";
+import { withBase } from "../lib/paths.js";
 
 interface Props {
   title: string;
@@ -14,12 +18,23 @@ interface Props {
   notes: string[];
   /** What goes in and what comes out, e.g. "JPG · PNG → PNG". */
   io: string;
+  /** Gives the tool more room than the description (large previews). */
+  wide?: boolean;
+  /** Name of the tool in public/assets/videos/tools/<name>-<es|en>.mp4 and .jpg. */
+  demo?: string;
 }
 
-const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
+const { title, intro, backHref, backLabel, notes, io, wide, demo } = Astro.props as Props;
+const isEnglish = Astro.url.pathname.startsWith("/en/");
+const demoFile = `/assets/videos/tools/${demo}-${isEnglish ? "en" : "es"}`;
+const demoLabel = isEnglish ? "How to use it" : "Cómo se usa";
+const home = withBase(isEnglish ? "/en/" : "/");
+const otherTools = content[isEnglish ? "en" : "es"].tools.page.items.filter(
+  (tool) => tool.href && !Astro.url.pathname.endsWith(tool.href)
+);
 ---
 
-<main class="tool-page">
+<main class:list={["tool-page", { "is-wide": wide }]}>
   <div class="tool-layout">
     <header class="tool-info">
       <ToolBackLink href={backHref} label={backLabel} />
@@ -38,7 +53,43 @@ const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
         </div>
       </div>
     </section>
+
+    {demo && (
+      <section class="tool-demo">
+        <h2 class="tool-demo-title">{demoLabel}</h2>
+        {/* preload="none": the video is only downloaded when someone plays it. */}
+        <video
+          class="tool-demo-video"
+          src={`${demoFile}.mp4`}
+          poster={`${demoFile}.jpg`}
+          width="1280"
+          height="720"
+          controls
+          playsinline
+          preload="none"
+          aria-label={`${demoLabel}: ${title}`}
+        />
+      </section>
+    )}
   </div>
+
+  <footer class="tool-footer">
+    <h2 class="tool-footer-title">{isEnglish ? "More tools" : "Otras tools"}</h2>
+    <ul class="tool-footer-list">
+      {otherTools.map((tool) => (
+        <li>
+          <a href={tool.href}>
+            <span>{tool.category}</span>
+            {tool.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="tool-footer-links">
+      <a href={`${home}#contact`}>{isEnglish ? "Contact me" : "Contacto"}</a>
+      <a href="https://github.com/chiissuu" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+  </footer>
 </main>
 
 <style>
@@ -59,20 +110,20 @@ const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
     --cut: 1.4rem;
 
     color-scheme: dark;
-    min-height: calc(100svh - 3.6rem);
+    min-height: calc(100svh - 4.25rem);
     padding: clamp(1.25rem, 4vh, 4rem) clamp(1.25rem, 5vw, 4rem) 1rem;
     color: var(--color-text);
     background:
       radial-gradient(60% 75% at 68% 0%, rgb(190 150 55 / 30%), transparent 70%),
-      repeating-conic-gradient(from 150deg at 62% -18%, rgb(224 197 139 / 3.5%) 0 3deg, transparent 3deg 10deg),
       #0d0b07;
   }
 
   .tool-layout {
+    --column-gap: clamp(1.5rem, 5vw, 5rem);
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
-    gap: clamp(1.5rem, 5vw, 5rem);
+    column-gap: var(--column-gap);
     max-width: 78rem;
     margin: 0 auto;
   }
@@ -131,6 +182,36 @@ const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
     height: 0.45rem;
     background: #c19b3d;
     transform: rotate(45deg);
+  }
+
+  /* Under the details and no wider than them, so the tool stays the main thing.
+     Same font size as the list, so that 46ch gives the same width. */
+  .tool-demo {
+    max-width: 46ch;
+    margin: 1.6rem 0 1rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.85rem;
+  }
+
+  /* The same type as the name of the tool, smaller. */
+  .tool-demo-title {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-title);
+    font-size: clamp(1.5rem, 2vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .tool-demo-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 1px solid #7c6123;
+    background: #0d0b07;
   }
 
   /* Cut-corner frame with a metallic edge: the outer layer is the border. */
@@ -204,30 +285,137 @@ const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
     max-height: clamp(11rem, calc(100svh - 28rem), 28rem);
   }
 
-  /* The sticky bar above turns dark too, so the page reads as one piece. */
-  :global(body:has(.tool-page) .rd-simple-nav) {
-    background: rgb(13 11 7 / 90%);
-    border-bottom-color: rgb(224 197 139 / 22%);
+  .tool-footer {
+    max-width: 78rem;
+    margin: 3rem auto 0;
+    padding: 1.6rem 0 1.5rem;
+    border-top: 1px solid var(--color-border);
   }
 
-  :global(body:has(.tool-page) .rd-simple-nav a),
-  :global(body:has(.tool-page) .rd-simple-nav-links),
-  :global(body:has(.tool-page) .rd-simple-nav-lang) {
-    color: rgb(246 241 228 / 76%);
+  .tool-page.is-wide .tool-footer {
+    max-width: 92rem;
   }
 
-  :global(body:has(.tool-page) .rd-simple-nav a:hover),
-  :global(body:has(.tool-page) .rd-simple-nav .rd-simple-nav-logo) {
-    color: #f6f1e4;
+  .tool-footer-title {
+    margin: 0 0 1rem;
+    font-family: var(--font-title);
+    font-size: clamp(1.3rem, 1.8vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
-  :global(body:has(.tool-page) .rd-simple-nav-lang .is-current) {
-    color: #e0c58b;
+  .tool-footer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tool-footer-list a {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tool-footer-list span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .tool-footer-list a:hover {
+    border-color: #c19b3d;
+  }
+
+  .tool-footer-links {
+    display: flex;
+    gap: 1.5rem;
+    margin: 1.2rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .tool-footer-links a {
+    padding: 0.4rem 0;
+    color: var(--color-accent);
+  }
+
+  .tool-footer a:focus-visible {
+    outline: 2px solid #f6f1e4;
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 901px) {
+    .tool-page.is-wide .tool-layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+      max-width: 92rem;
+    }
+
+    /* The second row takes what the tool needs beyond the description, so the
+       video stays right under it. */
+    .tool-layout {
+      grid-template-rows: auto 1fr;
+    }
+
+    .tool-info {
+      grid-area: 1 / 1;
+    }
+
+    .tool-frame {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    .tool-demo {
+      grid-area: 2 / 1;
+    }
+
+    /* A line in the middle of the gap, as tall as the longer column, to keep
+       the explanation and the tool clearly apart. */
+    .tool-layout::after {
+      content: "";
+      grid-area: 1 / 1 / span 2;
+      justify-self: end;
+      align-self: stretch;
+      width: 2px;
+      margin-right: calc(var(--column-gap) / -2 - 1px);
+      background: linear-gradient(180deg, #efd683, #7c6123 30%, #c19b3d 60%, #7c6123);
+    }
   }
 
   @media (max-width: 900px) {
     .tool-layout {
       grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .tool-info {
+      display: contents;
+    }
+
+    .tool-info > :global(.tool-back) {
+      justify-self: start;
+    }
+
+    .tool-frame {
+      order: 1;
+      margin-top: 1.2rem;
+    }
+
+    .tool-notes {
+      order: 2;
+    }
+
+    .tool-demo {
+      order: 3;
     }
 
     .tool-page {
@@ -248,3 +436,17 @@ const { title, intro, backHref, backLabel, notes, io } = Astro.props as Props;
     }
   }
 </style>
+
+<script>
+  // A file dropped outside the drop zone would be opened by the browser, which
+  // takes the visitor away from the tool. Here it is simply refused.
+  const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files");
+  window.addEventListener("dragover", (event) => {
+    if (event.defaultPrevented || !holdsFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer!.dropEffect = "none";
+  });
+  window.addEventListener("drop", (event) => {
+    if (holdsFiles(event)) event.preventDefault();
+  });
+</script>

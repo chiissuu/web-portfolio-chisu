@@ -136,7 +136,7 @@ export interface HeroExperienceContent {
  * reads 5 of the 7 nav keys — it renders its own "home" link via
  * `withBase("/")` rather than `t.nav.home`. */
 export interface SimpleNavContent {
-  nav: Pick<HeroNavigationContent, "about" | "contact" | "projects" | "services" | "tools">;
+  nav: Pick<HeroNavigationContent, "home" | "about" | "contact" | "projects" | "services" | "tools">;
   hero: { language: HeroContent["language"] };
 }
 
@@ -534,6 +534,8 @@ export interface VideoConverterDropzoneCopy {
   hint: string;
   button: string;
   dragActive: string;
+  example: string;
+  exampleError: string;
 }
 
 export interface VideoConverterFileInfoCopy {
@@ -576,6 +578,7 @@ export interface VideoConverterErrorsCopy {
   metadataUnreadable: string;
   engineLoadFailed: string;
   conversionFailed: string;
+  noAudio: string;
   alreadyConverting: string;
 }
 
@@ -592,8 +595,8 @@ export interface VideoConverterContent {
   eyebrow: string;
   title: string;
   intro: string;
-  privacyNotice: string;
-  responsibleUseNotice: string;
+  /** Details listed under the description. */
+  notes: string[];
   labels: VideoConverterLabelsCopy;
   dropzone: VideoConverterDropzoneCopy;
   fileInfo: VideoConverterFileInfoCopy;
@@ -621,12 +624,12 @@ export interface BackgroundRemoverContent {
   eyebrow: string;
   title: string;
   intro: string;
-  privacyNotice: string;
-  responsibleUseNotice: string;
+  /** Details listed under the description. */
+  notes: string[];
   labels: VideoConverterLabelsCopy;
   dropzone: VideoConverterDropzoneCopy;
   actions: { remove: string; download: string; reset: string };
-  status: { loadingEngine: string; processing: string; done: string };
+  status: { loadingEngine: string; processing: string; done: string; nothingFound: string };
   preview: { original: string; result: string };
   errors: {
     tooLarge: string;
@@ -635,6 +638,7 @@ export interface BackgroundRemoverContent {
     decodeFailed: string;
     engineLoadFailed: string;
     processingFailed: string;
+    heic: string;
   };
   /** Word added to the downloaded file's name: "photo-<fileSuffix>.png". */
   fileSuffix: string;

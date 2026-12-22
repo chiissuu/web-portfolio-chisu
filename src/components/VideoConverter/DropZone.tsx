@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import type { VideoConverterDropzoneCopy } from "../../lib/content-types";
+import { withBase } from "../../lib/paths.js";
 import { FILE_INPUT_ACCEPT } from "../../lib/videoConverter/constants";
 import styles from "./video-converter.module.css";
 
@@ -10,6 +11,8 @@ interface DropZoneProps {
   disabled?: boolean;
   /** `accept` of the native file input (a hint for the picker); defaults to videos. */
   accept?: string;
+  /** A file of ours to try the tool with, under public/assets/examples/. */
+  example?: { src: string; name: string };
 }
 
 export default function DropZone({
@@ -17,9 +20,26 @@ export default function DropZone({
   onFileSelected,
   disabled = false,
   accept = FILE_INPUT_ACCEPT,
+  example,
 }: DropZoneProps) {
   const inputId = useId();
   const [isDragActive, setIsDragActive] = useState(false);
+  const [exampleState, setExampleState] = useState<"idle" | "loading" | "failed">("idle");
+
+  // Only downloaded when asked for, and then treated like a file of the visitor.
+  const handleExample = async () => {
+    if (!example) return;
+    setExampleState("loading");
+    try {
+      const response = await fetch(withBase(example.src));
+      if (!response.ok) throw new Error(`Example request failed (${response.status}).`);
+      const blob = await response.blob();
+      setExampleState("idle");
+      onFileSelected(new File([blob], example.name, { type: blob.type }));
+    } catch {
+      setExampleState("failed");
+    }
+  };
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -58,17 +78,35 @@ export default function DropZone({
         {isDragActive ? copy.dragActive : copy.label}
       </p>
       <p className={styles.dropzoneHint}>{copy.hint}</p>
-      <label className={`rd-btn rd-btn-primary ${styles.fileInputLabel}`} htmlFor={inputId}>
-        {copy.button}
-        <input
-          id={inputId}
-          className={styles.hiddenFileInput}
-          type="file"
-          accept={accept}
-          disabled={disabled}
-          onChange={handleInputChange}
-        />
-      </label>
+      <div className={styles.dropzoneActions}>
+        <label className={`rd-btn rd-btn-primary ${styles.fileInputLabel}`} htmlFor={inputId}>
+          {copy.button}
+          <input
+            id={inputId}
+            className={styles.hiddenFileInput}
+            type="file"
+            accept={accept}
+            disabled={disabled}
+            onChange={handleInputChange}
+          />
+        </label>
+        {example && (
+          <button
+            type="button"
+            className="rd-btn rd-btn-ghost"
+            onClick={handleExample}
+            disabled={disabled || exampleState === "loading"}
+            aria-busy={exampleState === "loading"}
+          >
+            {copy.example}
+          </button>
+        )}
+      </div>
+      {exampleState === "failed" && (
+        <p className={styles.dropzoneHint} role="alert">
+          {copy.exampleError}
+        </p>
+      )}
     </div>
   );
 }

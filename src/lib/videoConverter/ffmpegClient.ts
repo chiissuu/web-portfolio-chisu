@@ -29,6 +29,7 @@ import { buildOutputFileName } from "./utils";
 interface FFmpegLike {
   load(config: { coreURL: string; wasmURL: string }): Promise<boolean>;
   on(event: "progress", handler: (data: { progress: number }) => void): void;
+  on(event: "log", handler: (data: { message: string }) => void): void;
   writeFile(name: string, data: Uint8Array): Promise<boolean>;
   exec(args: string[]): Promise<number>;
   readFile(name: string): Promise<Uint8Array | string>;
@@ -42,6 +43,15 @@ let loadPromise: Promise<FFmpegLike> | null = null;
 let engineGeneration = 0;
 let isRunning = false;
 let currentProgressHandler: ((ratio: number) => void) | null = null;
+let currentLogHandler: ((message: string) => void) | null = null;
+
+/** MP3 was asked of a video that has no sound. */
+export class NoAudioTrackError extends Error {
+  constructor() {
+    super("The video has no audio track.");
+    this.name = "NoAudioTrackError";
+  }
+}
 
 export class ConversionInProgressError extends Error {
   constructor() {
@@ -75,6 +85,7 @@ export async function getFFmpeg(): Promise<FFmpegLike> {
         currentProgressHandler(Math.min(1, Math.max(0, progress)));
       }
     });
+    instance.on("log", ({ message }) => currentLogHandler?.(message));
 
     const coreBase = withBase(FFMPEG_CORE_DIR);
     // Self-hosted ESM assets need no Blob copies or CDN/CORS workaround.
@@ -137,6 +148,13 @@ export async function runConversion(
   const safeExtension = params.inputExtension.replace(/[^a-z0-9]/gi, "") || "bin";
   const inputName = `input.${safeExtension}`;
   const outputName = params.target === "mp3" ? "output.mp3" : "output.mp4";
+  // FFmpeg lists the streams it finds in the input; that tells why MP3 failed.
+  let hasVideo = false;
+  let hasAudio = false;
+  currentLogHandler = (message) => {
+    if (/Stream #0.*: Video:/.test(message)) hasVideo = true;
+    if (/Stream #0.*: Audio:/.test(message)) hasAudio = true;
+  };
 
   try {
     const { fetchFile } = await import("@ffmpeg/util");
@@ -150,6 +168,7 @@ export async function runConversion(
         : ["-i", inputName, "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", outputName];
 
     const exitCode = await ffmpeg.exec(args);
+    if (exitCode !== 0 && params.target === "mp3" && hasVideo && !hasAudio) throw new NoAudioTrackError();
     if (exitCode !== 0) throw new Error(`FFmpeg exited with code ${exitCode}.`);
 
     const data = await ffmpeg.readFile(outputName);
@@ -171,6 +190,7 @@ export async function runConversion(
     await safeDeleteFile(ffmpeg, outputName);
     isRunning = false;
     currentProgressHandler = null;
+    currentLogHandler = null;
   }
 }
 

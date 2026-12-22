@@ -22,6 +22,7 @@ const path = "/tools/background-remover/";
   bodyClass="redesign"
   lang={locale}
   alternates={alternatesFor(path)}
+  shareCard={{ src: `/assets/images/og/background-remover-${locale}.jpg`, alt: `${t.backgroundRemover.title} · chiissuu` }}
 >
   <SimpleNav t={t} home={pathFor(locale, "/")} locale={locale} alternates={alternatesFor(path)} />
   <BackgroundRemoverPageContent t={t} backHref={pathFor(locale, "/tools/")} />

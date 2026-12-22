@@ -16,8 +16,9 @@ const copy = t.videoConverter;
   intro={copy.intro}
   backHref={backHref}
   backLabel={t.tools.page.backLabel}
-  notes={[copy.privacyNotice, copy.responsibleUseNotice]}
-  io="MP4 · WEBM · MOV · MKV · AVI → MP3 · MP4"
+  notes={copy.notes}
+  demo="video-converter"
+  io="MP4/WEBM/MOV/MKV/AVI → MP3/MP4"
 >
   <VideoConverter client:only="react" copy={copy} />
 </ToolPageShell>

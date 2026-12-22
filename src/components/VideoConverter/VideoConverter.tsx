@@ -3,6 +3,7 @@ import type { VideoConverterContent } from "../../lib/content-types";
 import { DEFAULT_MP3_BITRATE } from "../../lib/videoConverter/constants";
 import {
   ConversionInProgressError,
+  NoAudioTrackError,
   cancelActiveConversion,
   getFFmpeg,
   runConversion,
@@ -32,6 +33,7 @@ interface Note {
 }
 
 const BUSY_STAGES: readonly Stage[] = ["loading-engine", "converting"];
+const EXAMPLE = { src: "/assets/examples/surf.mp4", name: "surf.mp4" };
 
 export default function VideoConverter({ copy }: VideoConverterProps) {
   const [stage, setStage] = useState<Stage>("idle");
@@ -143,6 +145,8 @@ export default function VideoConverter({ copy }: VideoConverterProps) {
       setStage("file-ready");
       if (error instanceof ConversionInProgressError) {
         setNote({ kind: "error", text: copy.errors.alreadyConverting });
+      } else if (error instanceof NoAudioTrackError) {
+        setNote({ kind: "error", text: copy.errors.noAudio });
       } else if (phase === "loading-engine") {
         setNote({ kind: "error", text: copy.errors.engineLoadFailed });
       } else {
@@ -203,7 +207,7 @@ export default function VideoConverter({ copy }: VideoConverterProps) {
         </p>
       )}
 
-      {!selectedFile && <DropZone copy={copy.dropzone} onFileSelected={handleFileSelected} />}
+      {!selectedFile && <DropZone example={EXAMPLE} copy={copy.dropzone} onFileSelected={handleFileSelected} />}
 
       {selectedFile && (
         <>

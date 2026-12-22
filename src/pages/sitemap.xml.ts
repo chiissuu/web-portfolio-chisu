@@ -1,11 +1,13 @@
 import type { APIRoute } from "astro";
 import { locales, pathFor } from "../lib/i18n";
+import { toolPaths } from "../content/tools/index.js";
 
 // Indexable pages, by their Spanish (root) path. Each one is listed once per
 // language and points to all its versions (`xhtml:link`), which is what search
 // engines use to show the right language. Add a path here when a new page is
-// created (the 404 pages are deliberately left out).
-const paths = ["/", "/tools/", "/tools/video-converter/", "/tools/background-remover/"];
+// created (the 404 pages are deliberately left out). Tools with their own file
+// in src/content/tools/ are added by themselves.
+const paths = ["/", "/tools/", "/tools/video-converter/", "/tools/background-remover/", ...toolPaths];
 
 export const GET: APIRoute = ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;

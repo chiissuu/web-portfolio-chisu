@@ -1,0 +1,49 @@
+---
+// A whole tool page of one language: metadata, top bar and the shared shell.
+// The tool's island goes in the slot.
+import Layout from "../layouts/Layout.astro";
+import SimpleNav from "./SimpleNav.astro";
+import ToolPageShell from "./ToolPageShell.astro";
+import { alternatesFor, pathFor, type Locale } from "../lib/i18n";
+import { content } from "../content/site.js";
+
+interface Props {
+  locale: Locale;
+  slug: string;
+  copy: {
+    seo: { description: string };
+    title: string;
+    intro: string;
+    notes: string[];
+    io: string;
+  };
+  wide?: boolean;
+}
+
+const { locale, slug, copy, wide } = Astro.props as Props;
+const t = content[locale];
+const path = `/tools/${slug}/`;
+---
+
+<Layout
+  title={`${copy.title} | ${t.seo.title}`}
+  description={copy.seo.description}
+  bodyClass="redesign"
+  lang={locale}
+  alternates={alternatesFor(path)}
+  shareCard={{ src: `/assets/images/og/${slug}-${locale}.jpg`, alt: `${copy.title} · chiissuu` }}
+>
+  <SimpleNav t={t} home={pathFor(locale, "/")} locale={locale} alternates={alternatesFor(path)} />
+  <ToolPageShell
+    title={copy.title}
+    intro={copy.intro}
+    backHref={pathFor(locale, "/tools/")}
+    backLabel={t.tools.page.backLabel}
+    notes={copy.notes}
+    io={copy.io}
+    wide={wide}
+    demo={slug}
+  >
+    <slot />
+  </ToolPageShell>
+</Layout>

@@ -108,8 +108,12 @@ function makeCanvas(width: number, height: number): HTMLCanvasElement {
   return canvas;
 }
 
-/** Runs MODNet on the image and returns it as a PNG with the background cut out. */
-export async function removeBackground(engine: Engine, image: ImageBitmap): Promise<Blob> {
+/** Runs MODNet on the image and returns it as a PNG with the background cut out.
+ * `coverage` is the share of the picture that was kept, from 0 to 1. */
+export async function removeBackground(
+  engine: Engine,
+  image: ImageBitmap
+): Promise<{ blob: Blob; coverage: number }> {
   const { ort, session } = engine;
   const input = modelInputSize(image.width, image.height);
   const out = outputSize(image.width, image.height);
@@ -138,7 +142,9 @@ export async function removeBackground(engine: Engine, image: ImageBitmap): Prom
   // 3. Matte -> alpha channel of a small canvas, then stretched over the full image
   //    with "destination-in", which keeps the original pixels only where alpha is set.
   const alpha = smallCtx.createImageData(input.width, input.height);
+  let kept = 0;
   for (let i = 0; i < plane; i++) {
+    if (matte[i] > 0.5) kept += 1;
     alpha.data[i * 4] = 255;
     alpha.data[i * 4 + 1] = 255;
     alpha.data[i * 4 + 2] = 255;
@@ -154,7 +160,8 @@ export async function removeBackground(engine: Engine, image: ImageBitmap): Prom
   ctx.globalCompositeOperation = "destination-in";
   ctx.drawImage(small, 0, 0, out.width, out.height);
 
-  return new Promise<Blob>((resolve, reject) => {
-    result.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("PNG export failed."))), "image/png");
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    result.toBlob((value) => (value ? resolve(value) : reject(new Error("PNG export failed."))), "image/png");
   });
+  return { blob, coverage: kept / plane };
 }

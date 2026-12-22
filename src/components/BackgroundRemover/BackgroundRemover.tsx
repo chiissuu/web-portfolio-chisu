@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BackgroundRemoverContent } from "../../lib/content-types";
 import { FILE_INPUT_ACCEPT } from "../../lib/backgroundRemover/constants";
+import { isHeic } from "../../lib/isHeic";
 import { loadEngine, removeBackground } from "../../lib/backgroundRemover/engine";
 import { buildOutputFileName, validateImageFile } from "../../lib/backgroundRemover/utils";
 import DropZone from "../VideoConverter/DropZone";
@@ -18,7 +19,10 @@ interface Note {
   text: string;
 }
 
+// Below this share of the picture kept, the PNG is practically empty.
+const MIN_COVERAGE = 0.005;
 const BUSY_STAGES: readonly Stage[] = ["loading-engine", "processing"];
+const EXAMPLE = { src: "/assets/examples/portrait.jpg", name: "portrait.jpg" };
 
 export default function BackgroundRemover({ copy }: BackgroundRemoverProps) {
   const [stage, setStage] = useState<Stage>("idle");
@@ -27,6 +31,7 @@ export default function BackgroundRemover({ copy }: BackgroundRemoverProps) {
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [modelRatio, setModelRatio] = useState<number | null>(null);
+  const [foundPerson, setFoundPerson] = useState(true);
 
   const bitmapRef = useRef<ImageBitmap | null>(null);
   // Invalidates late results after a reset or a new selection.
@@ -60,6 +65,11 @@ export default function BackgroundRemover({ copy }: BackgroundRemoverProps) {
       setNote(null);
       clearImage();
       setStage("idle");
+
+      if (isHeic(file)) {
+        setNote({ kind: "error", text: copy.errors.heic });
+        return;
+      }
 
       const check = validateImageFile(file);
       if (!check.ok && check.errorKey) {
@@ -108,8 +118,9 @@ export default function BackgroundRemover({ copy }: BackgroundRemoverProps) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 30)));
       if (operation !== operationRef.current) return;
 
-      const blob = await removeBackground(engine, bitmap);
+      const { blob, coverage } = await removeBackground(engine, bitmap);
       if (operation !== operationRef.current) return;
+      setFoundPerson(coverage >= MIN_COVERAGE);
       setResultUrl(URL.createObjectURL(blob));
       setStage("done");
     } catch {
@@ -147,7 +158,7 @@ export default function BackgroundRemover({ copy }: BackgroundRemoverProps) {
       )}
 
       {stage === "idle" && (
-        <DropZone copy={copy.dropzone} onFileSelected={handleFileSelected} accept={FILE_INPUT_ACCEPT} />
+        <DropZone copy={copy.dropzone} onFileSelected={handleFileSelected} accept={FILE_INPUT_ACCEPT} example={EXAMPLE} />
       )}
 
       {stage !== "idle" && originalUrl && (
@@ -201,13 +212,13 @@ export default function BackgroundRemover({ copy }: BackgroundRemoverProps) {
       {stage === "done" && resultUrl && (
         <div className={`glass-panel ${videoStyles.resultPanel}`}>
           <p role="status" aria-live="polite">
-            {copy.status.done}
+            {foundPerson ? copy.status.done : copy.status.nothingFound}
           </p>
           <div className={videoStyles.actionsRow}>
-            <a className="rd-btn rd-btn-primary" href={resultUrl} download={fileName}>
+            <a className={`rd-btn ${foundPerson ? "rd-btn-primary" : "rd-btn-ghost"}`} href={resultUrl} download={fileName}>
               {copy.actions.download}
             </a>
-            <button type="button" className="rd-btn rd-btn-ghost" onClick={handleReset}>
+            <button type="button" className={`rd-btn ${foundPerson ? "rd-btn-ghost" : "rd-btn-primary"}`} onClick={handleReset}>
               {copy.actions.reset}
             </button>
           </div>

@@ -21,8 +21,9 @@ const copy = t.backgroundRemover;
   intro={copy.intro}
   backHref={backHref}
   backLabel={t.tools.page.backLabel}
-  notes={[copy.privacyNotice, copy.responsibleUseNotice]}
-  io="JPG · PNG · WEBP → PNG"
+  notes={copy.notes}
+  demo="background-remover"
+  io="JPG/PNG/WEBP → PNG"
 >
   <BackgroundRemover client:only="react" copy={copy} />
 </ToolPageShell>
