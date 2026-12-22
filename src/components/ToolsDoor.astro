@@ -1,0 +1,158 @@
+---
+// The home page's way into the tools: one dark panel with the button to /tools/
+// and every tool in miniature. With more than nine, the ninth place says how
+// many are left. The `.tc` class is what ToolsBridge and ContactBridge look for.
+import { withBase } from "../lib/paths.js";
+import type { ToolItem, ToolsCatalogCopy } from "../lib/content-types";
+import ToolTile from "./ToolTile.astro";
+
+interface Props {
+  items: readonly ToolItem[];
+  copy: ToolsCatalogCopy;
+  /** Path of /tools/ (language prefix included). */
+  href: string;
+  buttonLabel: string;
+}
+
+const { items, copy, href, buttonLabel } = Astro.props as Props;
+const shown = items.length > 9 ? items.slice(0, 8) : items;
+const rest = items.length - shown.length;
+---
+
+<div class="tc">
+  <div class="door">
+    <div class="plate">
+      <div class="intro">
+        <h3>{copy.doorTitle.replace("{n}", String(items.length))}</h3>
+        <p>{copy.doorText}</p>
+        <a class="open" href={withBase(href)}>{buttonLabel}</a>
+      </div>
+      <ul>
+        {shown.map((item) => (
+          <li>
+            <ToolTile item={item} copy={copy.preview} count={items.length} variant="tile" />
+          </li>
+        ))}
+        {rest > 0 && (
+          <li>
+            <a class="more" href={withBase(href)}>+{rest}</a>
+          </li>
+        )}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tc {
+    container-type: inline-size;
+    margin-top: clamp(0.4rem, 1.5vw, 1rem);
+  }
+
+  .door {
+    --cut: 26px;
+    width: min(100%, 76rem);
+    margin: 0 auto;
+    padding: 1px;
+    background: rgb(224 197 139 / 40%);
+    color: #f6f1e4;
+    text-align: left;
+  }
+
+  .door,
+  .plate {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+
+  .plate {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 1.7rem;
+    background:
+      radial-gradient(60% 100% at 0 0, rgb(190 150 55 / 30%), transparent 70%),
+      #0f0d09;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: clamp(1.8rem, 2.4vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #f6f1e4;
+  }
+
+  p {
+    margin: 0.9rem 0 1.6rem;
+    line-height: 1.5;
+    color: rgb(246 241 228 / 76%);
+  }
+
+  .open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 4rem;
+    padding: 0 2.4rem;
+    background: linear-gradient(180deg, #f4dd8a, #d3ad48 45%, #b08a32);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    box-shadow: inset 0 2px 1px rgb(255 255 255 / 60%);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #1a1406;
+    text-decoration: none;
+  }
+
+  .open:hover {
+    filter: brightness(1.08);
+  }
+
+  /* The clip would cut an outline off: the focus ring goes inside. */
+  .open:focus-visible {
+    outline: 2px solid #1a1406;
+    outline-offset: -7px;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .more {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border: 1px dashed rgb(224 197 139 / 50%);
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    color: #e0c58b;
+    text-decoration: none;
+  }
+
+  .more:focus-visible {
+    outline: 2px solid #efd683;
+    outline-offset: 3px;
+  }
+
+  /* The home sidebar takes part of the window: stack by the panel's own width. */
+  @container (max-width: 52rem) {
+    .plate {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.3rem;
+      padding: 1.2rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    ul {
+      gap: 0.45rem;
+    }
+  }
+</style>

@@ -1,28 +1,25 @@
 ---
-// `/tools/`: the full list of tools, apart from the home page. Static markup
-// only (cards, filter chips); no tool's code is loaded here.
+// `/tools/`: every tool, apart from the home page. Static markup only (cards
+// with a drawing each); no tool's code is loaded here.
 import type { ToolsHomeSectionContent } from "../lib/content-types";
-import ToolsCatalog from "./ToolsCatalog.astro";
+import ToolsShowcase from "./ToolsShowcase.astro";
 
 interface Props {
-  t: ToolsHomeSectionContent & { tools: { page: { eyebrow: string; title: string; intro: string } } };
+  t: ToolsHomeSectionContent & { tools: { page: { title: string; intro: string } } };
 }
 
 const { t } = Astro.props as Props;
 const page = t.tools.page;
-const catalog = t.servicesTools.tools.catalog;
 ---
 
 <main class="rd-page tools-index">
-  <section class="rd-section rd-page-hero">
-    <p class="rd-eyebrow">{page.eyebrow}</p>
-    <h1 class="rd-title">{page.title}</h1>
-    <p class="rd-note">{page.intro}</p>
-  </section>
-
-  <section class="rd-section rd-page-list">
-    <ToolsCatalog items={page.items} copy={catalog} view="all" limit={60} />
-  </section>
+  <div class="wrap">
+    <header class="head">
+      <h1>{page.title}</h1>
+      <p>{page.intro}</p>
+    </header>
+    <ToolsShowcase items={page.items} copy={t.servicesTools.tools.catalog} />
+  </div>
 </main>
 
 <style>
@@ -32,81 +29,82 @@ const catalog = t.servicesTools.tools.catalog;
     --color-accent: #e0c58b;
     color-scheme: dark;
     min-height: calc(100svh - 4.25rem);
-    padding-bottom: 2rem;
+    padding-bottom: 1.5rem;
     color: #f6f1e4;
     background:
       radial-gradient(60% 75% at 50% 0%, rgb(190 150 55 / 28%), transparent 70%),
       #0d0b07;
   }
 
-  .rd-page-hero {
-    border-top: none;
-    padding-top: clamp(1.5rem, 6vh, 4rem);
-    padding-bottom: 1rem;
-    text-align: center;
+  .wrap {
+    width: min(77.5rem, 100% - 3rem);
+    margin: 0 auto;
   }
 
-  .rd-title {
-    margin-bottom: 1rem;
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.8rem 2rem;
+    padding: clamp(0.8rem, 3vh, 2rem) 0 clamp(0.8rem, 2.4vh, 1.6rem);
+  }
+
+  h1 {
+    margin: 0;
     font-family: var(--font-title);
+    font-size: clamp(2rem, 6vh, 3.2rem);
     font-weight: 700;
-    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+    line-height: 1;
+    color: #f6f1e4;
   }
 
-  .rd-title::after {
+  h1::after {
     content: "";
     display: block;
     width: 6rem;
-    height: 0.45rem;
-    margin: 0.9rem auto 0;
+    height: 0.4rem;
+    margin-top: 0.6rem;
     background: linear-gradient(90deg, #efd683, #b08a32 45%, #c19b3d 65%, #efd683);
-    clip-path: polygon(0.45rem 0, 100% 0, calc(100% - 0.45rem) 100%, 0 100%);
+    clip-path: polygon(0.4rem 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
   }
 
-  .rd-note {
-    max-width: 62ch;
-    margin: 0 auto;
+  .head p {
+    max-width: 34ch;
+    margin: 0;
+    line-height: 1.45;
+    text-align: right;
     color: rgb(246 241 228 / 74%);
   }
 
-  .rd-page-list {
-    border-top: none;
-    padding-top: 0;
-    padding-bottom: 0;
-    /* Tokens the catalog reads; the home page gets them from its section theme. */
-    --theme-text: #f6f1e4;
-    --theme-text-muted: rgb(246 241 228 / 70%);
-    --theme-border: rgb(224 197 139 / 28%);
-    --theme-surface: rgb(255 255 255 / 5%);
-    --theme-accent: #e0c58b;
+  @media (min-width: 761px) and (max-height: 820px) {
+    .head {
+      padding: 0.5rem 0;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    h1::after {
+      height: 0.3rem;
+      margin-top: 0.35rem;
+    }
   }
 
-  /* Exactly four tools: two rows of two, not three and a lonely one. */
-  .tools-index .rd-page-list :global(.tc-list:has(> .tc-card:nth-child(4):last-child)) {
-    max-width: 45rem;
-    margin-inline: auto;
+  @media (max-width: 760px) {
+    .wrap {
+      width: calc(100% - 2rem);
+    }
+
+    .head p {
+      text-align: left;
+    }
   }
 
   /* Dark scrollbar, like the page. */
   :global(html:has(.tools-index)) {
     color-scheme: dark;
-  }
-
-  /* The few colours the catalog fixes for light backgrounds. */
-  .tools-index .rd-page-list :global(.tc-chip:not(.is-on)),
-  .tools-index .rd-page-list :global(.tc-art),
-  .tools-index .rd-page-list :global(.tc-tags li) {
-    background: rgb(255 255 255 / 7%);
-  }
-
-  .tools-index .rd-page-list :global(.tc-art),
-  .tools-index .rd-page-list :global(.tc-card.is-link .tc-cta) {
-    color: #e0c58b;
-  }
-
-  .tools-index .rd-page-list :global(.tc-card:has(.tc-link:focus-visible)),
-  .tools-index .rd-page-list :global(.tc-chip:focus-visible) {
-    outline-color: #f6f1e4;
   }
 
   :global(body:has(.tools-index) .rd-simple-nav) {

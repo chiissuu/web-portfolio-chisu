@@ -1,0 +1,185 @@
+---
+// One tool as a link: its picture and its name, in the cut-corner frame of the
+// site. `card` (on /tools/) adds the short line and turns into a row on phones;
+// `tile` (home page) is the small one.
+import { withBase } from "../lib/paths.js";
+import type { ToolItem, ToolPreviewCopy } from "../lib/content-types";
+import ToolPreview from "./ToolPreview.astro";
+
+interface Props {
+  item: ToolItem;
+  copy: ToolPreviewCopy;
+  count: number;
+  variant?: "card" | "tile";
+}
+
+const { item, copy, count, variant = "card" } = Astro.props as Props;
+const name = item.label ?? item.title;
+---
+
+<a class={`tt tt-${variant}`} href={withBase(item.href)} data-preview-host>
+  <span class="frame">
+    <span class="inner">
+      <span class="shot"><ToolPreview kind={item.art} copy={copy} count={count} /></span>
+      <span class="caption">
+        <strong>{name}</strong>
+        {variant === "card" && <small>{item.short}</small>}
+      </span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .tt {
+    --cut: 14px;
+    display: block;
+    height: 100%;
+    color: #f6f1e4;
+    text-decoration: none;
+  }
+
+  .tt-tile {
+    --cut: 10px;
+  }
+
+  /* The border is the frame showing 1px around the inner plate: an outline or a
+     border would be cut off by the clip. */
+  .frame,
+  .inner {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+
+  .frame {
+    display: block;
+    height: 100%;
+    padding: 1px;
+    background: rgb(224 197 139 / 34%);
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #16130c;
+  }
+
+  .tt:hover .frame,
+  .tt:focus-visible .frame {
+    background: linear-gradient(135deg, #efd683, #b08a32 45%, #c19b3d 65%, #efd683);
+  }
+
+  .tt:focus-visible {
+    outline: 2px solid #efd683;
+    outline-offset: 3px;
+  }
+
+  .shot {
+    display: block;
+    flex: none;
+    height: clamp(96px, 16.5vh, 156px);
+  }
+
+  .caption {
+    display: block;
+    min-width: 0;
+    padding: 0.55rem 0.9rem 0.65rem;
+    text-align: left;
+  }
+
+  strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  small {
+    display: block;
+    font-size: 0.86rem;
+    line-height: 1.35;
+    color: rgb(246 241 228 / 68%);
+  }
+
+  .tt-tile .shot {
+    height: 96px;
+  }
+
+  .tt-tile .caption {
+    padding: 0.38rem 0.7rem 0.45rem;
+  }
+
+  .tt-tile strong {
+    overflow: hidden;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Short laptop screens: all of /tools/ still fits. */
+  @media (min-width: 761px) and (max-height: 820px) {
+    .tt-card .shot {
+      height: clamp(80px, 13vh, 120px);
+    }
+
+    .tt-card .caption {
+      padding: 0.3rem 0.8rem 0.4rem;
+    }
+
+    .tt-card strong {
+      font-size: 0.98rem;
+    }
+
+    .tt-card small {
+      font-size: 0.78rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .tt-tile .shot {
+      height: 62px;
+    }
+
+    .tt-tile .caption {
+      padding: 0.25rem 0.4rem 0.35rem;
+    }
+
+    .tt-tile strong {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      min-height: 2.5em;
+      font-size: 0.64rem;
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .tt-tile .caption {
+      padding-inline: 0.2rem;
+    }
+
+    .tt-tile strong {
+      font-size: 0.58rem;
+    }
+  }
+
+  /* Phones: picture on the left, words on the right. */
+  @media (max-width: 760px) {
+    .tt-card .inner {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .tt-card .shot {
+      width: 7.5rem;
+      height: 4.75rem;
+    }
+
+    .tt-card .caption {
+      flex: 1;
+      padding: 0.4rem 0.8rem;
+    }
+  }
+</style>

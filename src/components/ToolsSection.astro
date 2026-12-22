@@ -2,7 +2,7 @@
 import type { ToolsHomeSectionContent } from "../lib/content-types";
 import ShowcaseSection from "./ShowcaseSection.astro";
 import ToolsBridge from "./ToolsBridge.astro";
-import ToolsCatalog from "./ToolsCatalog.astro";
+import ToolsDoor from "./ToolsDoor.astro";
 
 interface Props {
   t: ToolsHomeSectionContent;
@@ -27,11 +27,11 @@ const allHref = copy.href;
 
   <p slot="intro">{copy.description}</p>
 
-  <ToolsCatalog slot="after" items={items} copy={copy.catalog} allHref={allHref} allLabel={copy.ctaLabel} />
+  <ToolsDoor slot="after" items={items} copy={copy.catalog} href={allHref} buttonLabel={copy.ctaLabel} />
 </ShowcaseSection>
 
 <style is:global>
-  /* Room under the catalog for the gradient into Contacto and for the thread
+  /* Room under the tools panel for the gradient into Contacto and for the thread
      that leaves from the foot of the catalog (see ContactBridge). */
   #tools .tc {
     margin-bottom: clamp(6rem, 9vw, 8rem);

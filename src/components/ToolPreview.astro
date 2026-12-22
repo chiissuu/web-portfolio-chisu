@@ -1,0 +1,699 @@
+---
+// The picture of a tool: what it gives you, instead of an icon. Static markup,
+// no script. It takes the size of its parent (container units), so the same
+// drawing serves the big cards of /tools/ and the small tiles of the home page.
+// When a parent with `data-preview-host` is hovered or focused, the picture
+// plays the tool's transformation. A tool without a drawing shows its icon.
+// No `style` attributes: the Content Security Policy blocks them.
+import { withBase } from "../lib/paths.js";
+import type { ToolPreviewCopy } from "../lib/content-types";
+import ToolArt from "./ToolArt.astro";
+
+interface Props {
+  kind?: string;
+  copy: ToolPreviewCopy;
+  /** Number of tools, used by the JSON drawing. */
+  count: number;
+}
+
+const { kind, copy, count } = Astro.props as Props;
+const shot = (name: string) => withBase(`/assets/images/tools-preview/${name}`);
+const logo = withBase("/assets/examples/logo.svg");
+const bars = Array.from({ length: 14 });
+---
+
+<span class={`pv pv-${kind}`} aria-hidden="true">
+  {kind === "video" && (
+    <>
+      <img class="fill" src={shot("surf.webp")} alt="" loading="lazy" />
+      <span class="play" />
+      <span class="wave">
+        {bars.map(() => <i />)}
+        <em>MP3</em>
+      </span>
+    </>
+  )}
+  {kind === "image" && (
+    <>
+      <img class="fill face" src={shot("portrait.webp")} alt="" loading="lazy" />
+      <span class="cut"><img class="fill face" src={shot("cutout.webp")} alt="" loading="lazy" /></span>
+      <span class="split" />
+    </>
+  )}
+  {kind === "image-compressor" && (
+    <>
+      <img class="fill bird" src={shot("macaw.webp")} alt="" loading="lazy" />
+      <span class="weight">
+        <s>964 KB</s>
+        <strong>387 KB</strong>
+      </span>
+    </>
+  )}
+  {kind === "watermark" && (
+    <>
+      <img class="fill town" src={shot("street.webp")} alt="" loading="lazy" />
+      <span class="sign">
+        {copy.sign}
+        <i /><i /><i /><i />
+      </span>
+    </>
+  )}
+  {kind === "metadata-remover" && (
+    <>
+      <span class="rows">
+        <span>
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z" />
+            <circle cx="12" cy="9.500" r="2.500" />
+          </svg>
+          <s>{copy.coordinates}</s>
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+            <circle cx="12" cy="13" r="3.500" />
+          </svg>
+          <s>{copy.camera}</s>
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="5" width="16" height="15" rx="2" />
+            <path d="M4 10h16M9 3v4M15 3v4" />
+          </svg>
+          <s>{copy.date}</s>
+        </span>
+      </span>
+      <span class="done">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
+      </span>
+    </>
+  )}
+  {kind === "password-generator" && (
+    <span class="secret">
+      <code translate="no">
+        <span>v</span><b>7</b><em>#</em><span>Q</span><span>m</span><em>!</em><span>T</span><span>z</span><b>2</b><span>p</span><em>&amp;</em><span>L</span><span>x</span><b>9</b><span>R</span>
+      </code>
+      <span class="meter"><span /></span>
+    </span>
+  )}
+  {kind === "favicon-generator" && (
+    <>
+      <span class="tab">
+        <img src={logo} alt="" />
+        {copy.site}
+      </span>
+      <span class="sizes">
+        <img src={logo} alt="" />
+        <img src={logo} alt="" />
+        <img src={logo} alt="" />
+        <img src={logo} alt="" />
+      </span>
+    </>
+  )}
+  {kind === "qr-generator" && (
+    <span class="qr">
+      <img src={shot("qr.svg")} alt="" loading="lazy" />
+      <span class="kinds">
+        {copy.qrKinds.map((name) => <span>{name}</span>)}
+      </span>
+    </span>
+  )}
+  {kind === "json-formatter" && (
+    <span class="code" translate="no">
+      <span>{"{"}</span>
+      <span class="in"><b>"{copy.json[0]}"</b>: <em>{count}</em>,</span>
+      <span class="in"><b>"{copy.json[1]}"</b>: <em>true</em>,</span>
+      <span class="in"><b>"{copy.json[2]}"</b>: <em>false</em></span>
+      <span>{"}"}</span>
+    </span>
+  )}
+  {![
+    "video",
+    "image",
+    "image-compressor",
+    "watermark",
+    "metadata-remover",
+    "password-generator",
+    "favicon-generator",
+    "qr-generator",
+    "json-formatter",
+  ].includes(kind ?? "") && (
+    <span class="icon"><ToolArt kind={kind} /></span>
+  )}
+</span>
+
+<style>
+  .pv {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    background: #1f1a10;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .face {
+    object-position: 50% 45%;
+  }
+
+  .bird {
+    object-position: 55% 31%;
+  }
+
+  .town {
+    object-position: 50% 55%;
+  }
+
+  /* --- Video: a frame and its sound ------------------------------------- */
+  .play {
+    position: absolute;
+    left: 20cqw;
+    top: 50%;
+    width: 34cqh;
+    height: 34cqh;
+    margin-top: -17cqh;
+    border-radius: 50%;
+    background: rgb(13 11 7 / 70%);
+  }
+
+  .play::after {
+    content: "";
+    position: absolute;
+    left: 13cqh;
+    top: 10cqh;
+    border-block: 7cqh solid transparent;
+    border-left: 11cqh solid #efd683;
+  }
+
+  .wave {
+    position: absolute;
+    inset: 0 0 0 52%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.3cqw;
+    padding: 0 3cqw;
+    background: rgb(13 11 7 / 90%);
+  }
+
+  .wave i {
+    width: 1.4cqw;
+    height: 30%;
+    border-radius: 2px;
+    background: linear-gradient(#efd683, #b08a32);
+  }
+
+  .wave i:nth-child(2),
+  .wave i:nth-child(10) { height: 46%; }
+  .wave i:nth-child(3),
+  .wave i:nth-child(9) { height: 56%; }
+  .wave i:nth-child(5),
+  .wave i:nth-child(12) { height: 42%; }
+  .wave i:nth-child(6) { height: 62%; }
+  .wave i:nth-child(4),
+  .wave i:nth-child(13) { height: 24%; }
+
+  .wave em {
+    position: absolute;
+    right: 3cqw;
+    bottom: 7cqh;
+    font: 700 13cqh var(--font-mono);
+    font-style: normal;
+    color: #efd683;
+  }
+
+  /* --- Background remover: before and after ----------------------------- */
+  .cut {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 50%);
+    background: repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 14cqh 14cqh;
+  }
+
+  .split {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: #efd683;
+  }
+
+  .split::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 15cqh;
+    height: 15cqh;
+    border-radius: 50%;
+    background: #efd683;
+    box-shadow: 0 0 0 3px rgb(13 11 7 / 45%);
+    transform: translate(-50%, -50%);
+  }
+
+  /* --- Compressor: the weight drops ------------------------------------- */
+  .weight {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 3cqw;
+    padding: 7cqh 5cqw 7cqh 4cqw;
+    background: rgb(13 11 7 / 88%);
+    clip-path: polygon(0 0, calc(100% - 14cqh) 0, 100% 100%, 0 100%);
+  }
+
+  .weight s {
+    font: 500 11cqh var(--font-mono);
+    color: rgb(246 241 228 / 65%);
+  }
+
+  .weight strong {
+    display: inline-block;
+    font: 700 18cqh var(--font-mono);
+    color: #efd683;
+    transform-origin: left bottom;
+  }
+
+  /* --- Watermark -------------------------------------------------------- */
+  .sign {
+    position: absolute;
+    right: 5cqw;
+    bottom: 9cqh;
+    padding: 4cqh 3cqw;
+    border: 1.5px dashed #fff;
+    font: 700 16cqh var(--font-display);
+    color: #fff;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 70%);
+    white-space: nowrap;
+  }
+
+  .sign i {
+    position: absolute;
+    width: 6cqh;
+    height: 6cqh;
+    background: #efd683;
+  }
+
+  .sign i:nth-of-type(1) { left: -3cqh; top: -3cqh; }
+  .sign i:nth-of-type(2) { right: -3cqh; top: -3cqh; }
+  .sign i:nth-of-type(3) { left: -3cqh; bottom: -3cqh; }
+  .sign i:nth-of-type(4) { right: -3cqh; bottom: -3cqh; }
+
+  /* --- Drawings on a dark plate ----------------------------------------- */
+  .pv-metadata-remover,
+  .pv-password-generator,
+  .pv-json-formatter {
+    background:
+      radial-gradient(90% 120% at 100% 0, rgb(190 150 55 / 26%), transparent 70%),
+      #1c180f;
+  }
+
+  .rows {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 7cqw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8cqh;
+  }
+
+  .rows > span {
+    display: flex;
+    align-items: center;
+    gap: 3cqw;
+    font: 500 min(11.5cqh, 4cqw) var(--font-mono);
+    color: rgb(246 241 228 / 60%);
+    white-space: nowrap;
+  }
+
+  .rows svg,
+  .done svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rows svg {
+    width: min(15cqh, 8cqw);
+    height: min(15cqh, 8cqw);
+    color: #e0c58b;
+  }
+
+  .rows s {
+    text-decoration: none;
+    background: linear-gradient(#f0a15c, #f0a15c) left 55% / 100% 1px no-repeat;
+  }
+
+  .done {
+    position: absolute;
+    right: 7cqw;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: min(42cqh, 24cqw);
+    height: min(42cqh, 24cqw);
+    margin-top: max(-21cqh, -12cqw);
+    border-radius: 50%;
+    background: linear-gradient(#efd683, #b08a32);
+    color: #1a1406;
+  }
+
+  .done svg {
+    width: 60%;
+    height: 60%;
+    stroke-width: 3;
+  }
+
+  .secret {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 11cqh;
+  }
+
+  .secret code {
+    display: flex;
+    font: 700 min(19cqh, 7.2cqw) var(--font-mono);
+    letter-spacing: 0.02em;
+    color: #f6f1e4;
+  }
+
+  .secret code > * {
+    display: inline-block;
+  }
+
+  .secret b {
+    color: #e0c58b;
+  }
+
+  .secret em {
+    font-style: normal;
+    color: #f0a15c;
+  }
+
+  .meter {
+    width: 56cqw;
+    height: 5cqh;
+    background: #3a3426;
+  }
+
+  .meter span {
+    display: block;
+    width: 88%;
+    height: 100%;
+    background: #6fbf73;
+    transform-origin: left;
+  }
+
+  .code {
+    position: absolute;
+    top: 50%;
+    left: 8cqw;
+    display: grid;
+    font: 500 min(11.5cqh, 6.4cqw) / 1.5 var(--font-mono);
+    color: #f6f1e4;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+
+  .code .in {
+    padding-left: 2ch;
+  }
+
+  .code b {
+    font-weight: 500;
+    color: #e0c58b;
+  }
+
+  .code em {
+    font-style: normal;
+    color: #8fd0a0;
+  }
+
+  /* --- Favicons --------------------------------------------------------- */
+  .pv-favicon-generator {
+    background: #2a2417;
+  }
+
+  .tab {
+    position: absolute;
+    left: 8cqw;
+    top: 11cqh;
+    display: flex;
+    align-items: center;
+    gap: 2cqw;
+    width: 52cqw;
+    height: 24cqh;
+    padding: 0 3cqw;
+    border-radius: 8px 8px 0 0;
+    background: #f1f1f4;
+    font: 500 11cqh var(--font-body, sans-serif);
+    color: #22222a;
+    white-space: nowrap;
+  }
+
+  .tab img {
+    height: 13cqh;
+    width: 13cqh;
+  }
+
+  .sizes {
+    position: absolute;
+    inset: 35cqh 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5cqw;
+    background: #3a3222;
+  }
+
+  .sizes img:nth-child(1) { width: 13cqh; height: 13cqh; }
+  .sizes img:nth-child(2) { width: 21cqh; height: 21cqh; }
+  .sizes img:nth-child(3) { width: 30cqh; height: 30cqh; }
+  .sizes img:nth-child(4) { width: 42cqh; height: 42cqh; }
+
+  /* --- QR --------------------------------------------------------------- */
+  .pv-qr-generator {
+    background: linear-gradient(135deg, #efd683, #c19b3d 45%, #9d7a2c);
+  }
+
+  .qr {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7cqw;
+  }
+
+  .qr img {
+    width: min(76cqh, 46cqw);
+    height: min(76cqh, 46cqw);
+    background: #fff;
+  }
+
+  .kinds {
+    display: grid;
+    gap: 5cqh;
+  }
+
+  .kinds span {
+    font: 700 min(11cqh, 6cqw) var(--font-display);
+    color: #1a1406;
+    opacity: 0.62;
+  }
+
+  .kinds span:first-child {
+    opacity: 1;
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+
+  .icon {
+    position: absolute;
+    inset: 18cqh 0;
+    display: flex;
+    justify-content: center;
+    color: #e0c58b;
+  }
+
+  .icon :global(.ta-svg) {
+    height: 100%;
+  }
+
+  /* --- The transformation, on hover or keyboard focus -------------------
+     The site's own switch turns it off (below); the system's "reduce motion"
+     is not followed on purpose (public/motion-init.js). */
+  .cut,
+  .split,
+  .sign {
+    transition: clip-path 0.7s ease, left 0.7s ease, right 0.7s ease, bottom 0.7s ease;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .cut {
+    clip-path: inset(0 0 0 8%);
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .split {
+    left: 8%;
+  }
+
+  /* The mark is placed somewhere else, as the visitor would do. */
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .sign {
+    right: 28cqw;
+    bottom: 38cqh;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .wave i {
+    animation: pv-beat 0.55s ease-in-out infinite alternate;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .wave i:nth-child(even) {
+    animation-delay: -0.3s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .weight strong {
+    animation: pv-drop 0.6s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .rows s {
+    animation: pv-strike 0.45s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .rows > span:nth-child(2) s {
+    animation-delay: 0.18s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .rows > span:nth-child(3) s {
+    animation-delay: 0.36s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .done {
+    animation: pv-pop 0.4s 0.7s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .secret code > * {
+    animation: pv-roll 0.35s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .secret code > :nth-child(3n + 2) {
+    animation-delay: 0.1s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .secret code > :nth-child(3n) {
+    animation-delay: 0.2s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .meter span {
+    animation: pv-fill 0.9s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .sizes img {
+    animation: pv-pop 0.4s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .sizes img:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .sizes img:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .sizes img:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .kinds span {
+    animation: pv-turn 1.8s steps(1) infinite;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .kinds span:nth-child(2) {
+    animation-delay: -1.2s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .kinds span:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .code > span {
+    animation: pv-line 0.3s ease both;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .code > span:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .code > span:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .code > span:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+
+  :global(:is([data-preview-host]:hover, [data-preview-host]:focus-visible)) .code > span:nth-child(5) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes pv-beat {
+    to { transform: scaleY(1.55); }
+  }
+
+  @keyframes pv-drop {
+    from { transform: translateY(-9cqh) scale(1.45); opacity: 0; }
+  }
+
+  @keyframes pv-strike {
+    from { background-size: 0 1px; }
+  }
+
+  @keyframes pv-pop {
+    from { transform: scale(0.2); opacity: 0; }
+  }
+
+  @keyframes pv-roll {
+    from { transform: translateY(-60%); opacity: 0; }
+  }
+
+  @keyframes pv-fill {
+    from { transform: scaleX(0); }
+  }
+
+  @keyframes pv-turn {
+    0% { opacity: 1; text-decoration: underline 2px; }
+    33.4% { opacity: 0.62; text-decoration: none; }
+  }
+
+  @keyframes pv-line {
+    from { opacity: 0; translate: -3cqw 0; }
+  }
+
+  /* The page's own "animations off" switch. */
+  :global(html[data-motion="off"]) .pv * {
+    transition: none !important;
+    animation: none !important;
+  }
+</style>

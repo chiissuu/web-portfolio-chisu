@@ -6,23 +6,15 @@ export default {
   card: {
     es: {
       title: "Comprimir imágenes",
-      status: "Disponible",
-      text: "Haz que una imagen pese menos o pásala a JPG, PNG o WebP.",
-      tags: ["JPG", "PNG", "WebP"],
-      cta: "Abrir compresor",
-      state: "available",
+      short: "Menos peso, se ven igual",
+      group: "photos",
       category: "Imagen",
-      featured: false,
     },
     en: {
       title: "Image compressor",
-      status: "Available",
-      text: "Make an image lighter or turn it into JPG, PNG or WebP.",
-      tags: ["JPG", "PNG", "WebP"],
-      cta: "Open compressor",
-      state: "available",
+      short: "Lighter files, same look",
+      group: "photos",
       category: "Image",
-      featured: false,
     },
   },
   page: {

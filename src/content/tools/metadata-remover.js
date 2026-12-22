@@ -6,23 +6,15 @@ export default {
   card: {
     es: {
       title: "Borrar metadatos",
-      status: "Disponible",
-      text: "Borra la ubicación y otros datos ocultos de una foto antes de compartirla.",
-      tags: ["EXIF", "GPS"],
-      cta: "Abrir herramienta",
-      state: "available",
+      short: "Fuera la ubicación y datos ocultos",
+      group: "files",
       category: "Privacidad",
-      featured: true,
     },
     en: {
       title: "Metadata remover",
-      status: "Available",
-      text: "Remove location and other hidden data from a photo before sharing it.",
-      tags: ["EXIF", "GPS"],
-      cta: "Open tool",
-      state: "available",
+      short: "Remove location and hidden data",
+      group: "files",
       category: "Privacy",
-      featured: true,
     },
   },
   page: {

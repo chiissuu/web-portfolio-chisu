@@ -298,35 +298,28 @@ export interface ServicesSectionContent {
 // Same reasoning as Services: `ToolsTeaser` and `ToolsPageContent` both
 // receive the identical `t.tools` object.
 
+/** Row of /tools/ a tool belongs to. */
+export type ToolGroup = "photos" | "files" | "web";
+
 export interface ToolItem {
   title: string;
-  status: string;
-  text: string;
-  tags: string[];
-  cta: string;
-  /** Stage of the tool: `available` | `building` | `soon`. A fixed key (not the
-   * label) so the home catalog can colour and filter by it; `status` stays the
-   * human label in each language. */
-  state: string;
-  /** Group of the tool (label in each language). The home catalog builds its
-   * filter chips from the distinct values, so a new category needs no code. */
+  /** Short name for the tool's card, when the title is long. */
+  label?: string;
+  /** One short line under the name, on /tools/. */
+  short: string;
+  /** A `ToolGroup` (typed as text because the content files are plain JS). */
+  group: string;
+  /** Kind of tool, shown in the "more tools" footer of the other pages. */
   category: string;
-  /** Shown first and wide in the home catalog. */
-  featured?: boolean;
-  /** Icon motif of the card: video | image | social (see ToolArt.astro). */
+  /** Picture of the card (ToolPreview.astro) and key of the fallback icon. */
   art?: string;
-  /** Relative path (no BASE_URL prefix — `ToolsPageContent.astro` applies
-   * `withBase()` itself, same as every other internal link in this project)
-   * to the tool's own page. Omitted for placeholder/"coming soon" tools
-   * that don't have a real page yet — those render `cta` as inert text
-   * instead of a link. */
-  href?: string;
+  /** Path of the tool's page, without BASE_URL (`withBase()` is applied). */
+  href: string;
 }
 
 export interface ToolsPage {
   /** Metadata of the `/tools/` page that lists every tool. */
   seo: SeoContent;
-  eyebrow: string;
   title: string;
   intro: string;
   /** "Back to all tools" link shown on each tool's own page. */
@@ -382,20 +375,25 @@ export interface ServicesToolsServicesColumn {
   ctaLabel: string;
 }
 
-/** Texts of the home tools catalog (filters, counter, "show all"). */
+/** Words drawn inside the tool pictures (ToolPreview.astro). */
+export interface ToolPreviewCopy {
+  sign: string;
+  site: string;
+  qrKinds: string[];
+  coordinates: string;
+  camera: string;
+  date: string;
+  /** The three keys of the JSON drawing. */
+  json: string[];
+}
+
+/** Texts of the tool cards of /tools/ and of the home panel. */
 export interface ToolsCatalogCopy {
-  /** First filter chip: the featured tools (the view the home catalog opens on). */
-  filterFeatured: string;
-  /** First filter chip of the `/tools/` page, which opens on every tool. */
-  filterAll: string;
-  /** Accessible name of the chip group. */
-  categoriesLabel: string;
-  /** "Show all (N)" button; `{n}` is replaced by the number of tools. */
-  moreLabel: string;
-  lessLabel: string;
-  emptyLabel: string;
-  /** [singular, plural] words of the counter line. */
-  count: { tools: string[] };
+  groups: Record<ToolGroup, string>;
+  /** Heading of the home panel; `{n}` is replaced by the number of tools. */
+  doorTitle: string;
+  doorText: string;
+  preview: ToolPreviewCopy;
 }
 
 export interface ServicesToolsToolsColumn {
