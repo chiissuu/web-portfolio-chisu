@@ -889,15 +889,27 @@ const light = backdrop !== "blueprint";
   }
 
   /* Pinned (desktop with motion): the script slides the row, no native scroll.
-     The box reaches 3rem left (about the sidebar's edge) and past the right
+     The box reaches left (about the sidebar's edge) and past the right
      edge of the page, and a mask fades the cards out on the left, so they
      never slide under the translucent sidebar. */
   .sc-rail[data-pinned] {
+    --sc-reach: 3rem;
     overflow: visible;
     scroll-snap-type: none;
-    margin-inline: -3rem -100vw;
-    padding-inline: 3rem 100vw;
+    margin-inline: calc(-1 * var(--sc-reach)) -100vw;
+    padding-inline: var(--sc-reach) 100vw;
     mask-image: linear-gradient(90deg, transparent 0, #000 3rem);
+  }
+
+  /* From 1600px the section is centred (see Layout.astro): the reach grows by
+     the same amount, so the cards still fade out next to the sidebar. */
+  @media (min-width: 1600px) {
+    .sc-rail[data-pinned] {
+      --sc-reach: max(
+        3rem,
+        calc(3rem + (100vw + var(--hx-sidebar-width) - var(--hx-sidebar-padding-inline) - var(--container)) / 2 - var(--hx-sidebar-width) - var(--sidebar-content-gap))
+      );
+    }
   }
 
   /* Large typographic CTA — full clickable block, not a small pill button. */

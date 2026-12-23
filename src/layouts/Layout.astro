@@ -363,6 +363,15 @@ const otherLocales = Object.keys(alternates ?? {}).filter((l) => l !== lang);
     }
   }
 
+  /* Wide screens: the content box is centred in the room beside the sidebar
+     (from the visible edge of its cards to the right side of the page), as
+     Sobre mí does. */
+  @media (min-width: 1600px) {
+    body.redesign-home .section-inner {
+      margin-inline-start: calc((100% + var(--hx-sidebar-width) - var(--hx-sidebar-padding-inline) - var(--container)) / 2);
+    }
+  }
+
   /* Shared "cristal opaco" (glass) surface — the exact finish
      `SectionHeadingCard`'s title card already uses (translucent
      `--theme-surface-strong` background, thin `--theme-border`, low
