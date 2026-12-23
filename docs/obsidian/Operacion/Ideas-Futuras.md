@@ -17,16 +17,16 @@ Ideas que quedan por decidir:
 
 ## Propuestas de la auditoría del 23 de diciembre de 2026
 
-Vistas en maquetas, sin aplicar:
+✅ Hechas el mismo día:
 
-- Pantallas de 1600 px o más: centrar las secciones de la portada en el hueco junto a la barra lateral, como ya hace «Sobre mí».
-- Peso de la portada: reducir los rótulos dorados de «Proyectos» y «Sobre mí» a unos 1400 y 1600 px de ancho ahorraría cerca de 200 KB (revisar la calidad antes).
+- Desde 1600 px de ancho, las secciones de la portada se centran en el hueco junto a la barra lateral (`Layout.astro`; el carril de proyectos alarga su alcance en `ShowcaseSection.astro`).
+- Rótulos dorados reducidos a 1400 y 1600 px de ancho: unos 350 KB menos por idioma en la portada.
 
 ## Otras pendientes
 
 - Foto de cuerpo entero para el Hero.
 - Capturas reales de los proyectos.
 - Prueba en un teléfono real y en Safari.
-- Botón de música en la navegación (decidir antes los derechos de las canciones).
+- Botón de música en la navegación, con reproductores oficiales (no se alojan los archivos). Canciones ya elegidas; falta decidir la plataforma.
 - Más herramientas en `/tools/`, de dos en dos y un commit por herramienta. Hechas el 22 de diciembre de 2026: borrar metadatos y comprimir/convertir imágenes. Propuestas pendientes: contraste y paletas, generador de QR, unir y dividir PDF, JSON/Base64/hash y OCR.
 - En las dos tools nuevas, procesar varias imágenes a la vez.
