@@ -6,14 +6,21 @@ Apuntadas para más adelante. Ninguna está empezada.
 
 Pedido el 22 de diciembre de 2026: que el Hero tenga más 3D e inmersión, porque hoy solo lo tiene el título CHISU.
 
-- Dar volumen a las tarjetas «3+ años construyendo y aprendiendo» y «20+ proyectos académicos y personales».
-- Dar volumen a la tarjeta «Creative / Strategist / Efficient / Builder / Team-first».
-- Buscar más elementos que acompañen al título. **Cómo hacerlo está por decidir.** Opciones a valorar:
-  - Inclinación 3D con el ratón (`perspective` y `rotateX`/`rotateY`): poco peso, solo escritorio.
-  - Canto metálico extruido en las tarjetas, igual que las letras del título (solo CSS).
-  - Capas a distinta profundidad (rayos, retrato, tarjetas, título) que se mueven a distinta velocidad.
-  - WebGL o modelos 3D: lo más vistoso y lo que más pesa; medir antes en móvil.
-- Condiciones: respetar el interruptor de animaciones y `prefers-reduced-motion`, y no empeorar la carga.
+✅ Hecho el 23 de diciembre de 2026: las dos tarjetas de cifras, la de rasgos y las pastillas ES | EN y de animaciones son piezas con volumen, con el canto oscuro y el filo dorado de las letras de CHISU (solo CSS, bloque «Depth» de `HeroExperience.astro`).
+
+Ideas que quedan por decidir:
+
+- Inclinación 3D con el ratón (`perspective` y `rotateX`/`rotateY`): poco peso, solo escritorio.
+- Capas a distinta profundidad (rayos, retrato, tarjetas, título) que se mueven a distinta velocidad.
+- WebGL o modelos 3D: lo más vistoso y lo que más pesa; medir antes en móvil.
+- Condiciones: respetar el interruptor de animaciones y no empeorar la carga.
+
+## Propuestas de la auditoría del 23 de diciembre de 2026
+
+Vistas en maquetas, sin aplicar:
+
+- Pantallas de 1600 px o más: centrar las secciones de la portada en el hueco junto a la barra lateral, como ya hace «Sobre mí».
+- Peso de la portada: reducir los rótulos dorados de «Proyectos» y «Sobre mí» a unos 1400 y 1600 px de ancho ahorraría cerca de 200 KB (revisar la calidad antes).
 
 ## Otras pendientes
 
