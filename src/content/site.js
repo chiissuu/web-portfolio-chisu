@@ -77,6 +77,7 @@ const es = {
     menu: { open: "Abrir menú", close: "Cerrar menú" },
     tagline:
       "Mentalidad competitiva forjada en esports, criterio de equipo y una obsesión constante por la cultura visual.",
+    taglineKeys: ["esports", "criterio de equipo", "cultura visual"],
     metrics: [
       { value: "3+", label: "años construyendo y aprendiendo" },
       { value: "20+", label: "proyectos académicos y personales" },
@@ -84,6 +85,7 @@ const es = {
     chips: ["Creative", "Strategist", "Efficient", "Builder", "Team-first"],
     personalNote:
       "Fuera del código, me interesan la inversión, los mercados financieros y el análisis de negocio.",
+    personalNoteKeys: ["inversión", "mercados financieros", "análisis de negocio"],
     personalNoteShort:
       "Desarrollo proyectos visuales y funcionales: uno la ingeniería de software con el diseño gráfico para darles más personalidad y una experiencia cuidada.",
   },
@@ -783,6 +785,7 @@ const en = {
     menu: { open: "Open menu", close: "Close menu" },
     tagline:
       "Competitive mindset forged in esports, team judgment, and a constant obsession with visual culture.",
+    taglineKeys: ["esports", "team judgment", "visual culture"],
     metrics: [
       { value: "3+", label: "years building and learning" },
       { value: "20+", label: "academic and personal projects" },
@@ -790,6 +793,7 @@ const en = {
     chips: ["Creative", "Strategist", "Efficient", "Builder", "Team-first"],
     personalNote:
       "Outside of code, I am interested in investing, financial markets and business analysis.",
+    personalNoteKeys: ["investing", "financial markets", "business analysis"],
     personalNoteShort:
       "I develop visual, functional projects: I combine software engineering with graphic design to give them more personality and a thoughtfully designed experience.",
   },

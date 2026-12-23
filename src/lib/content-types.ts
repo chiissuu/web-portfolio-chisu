@@ -89,6 +89,9 @@ export interface HeroContent {
   /** Accessible names of the mobile menu button. */
   menu: { open: string; close: string };
   tagline: string;
+  /** Words of `tagline` and `personalNote` that the hero sets in gold. */
+  taglineKeys: readonly string[];
+  personalNoteKeys: readonly string[];
   metrics: readonly HeroMetric[];
   chips: readonly string[];
   /** Short secondary personal note shown bottom-left in the hero (desktop

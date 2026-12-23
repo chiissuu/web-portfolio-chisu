@@ -46,6 +46,9 @@ const navItems = [
 // `morphIndex` on `sidebarNavItems` below. Slicing first (the old code)
 // would reset each half's index back to 0 and collide.
 const indexedNavItems = navItems.map((item, index) => ({ ...item, index }));
+// Splits a sentence around its key words: the odd pieces are the keys.
+const withKeys = (text: string, keys: readonly string[]) => text.split(new RegExp(`(${keys.join("|")})`));
+
 const navLeft = indexedNavItems.slice(0, 3);
 const navRight = indexedNavItems.slice(3);
 
@@ -144,25 +147,19 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         </div>
 
         <nav class="hx-nav hx-nav-left" aria-label="Primary">
-          {navLeft.flatMap((item, i) => [
-            i > 0 && (
-              <span class="hx-nav-sep" aria-hidden="true">|</span>
-            ),
+          {navLeft.map((item) => (
             <span class="hx-nav-item" data-morph-source={`nav-${item.index}`}>
               <RollLink href={item.href} label={item.label} />
-            </span>,
-          ])}
+            </span>
+          ))}
         </nav>
 
         <nav class="hx-nav hx-nav-right" aria-label="Secondary">
-          {navRight.flatMap((item, i) => [
-            i > 0 && (
-              <span class="hx-nav-sep" aria-hidden="true">|</span>
-            ),
+          {navRight.map((item) => (
             <span class="hx-nav-item" data-morph-source={`nav-${item.index}`}>
               <RollLink href={item.href} label={item.label} />
-            </span>,
-          ])}
+            </span>
+          ))}
         </nav>
 
         <div class="hx-portrait">
@@ -186,7 +183,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
             ))}
           </div>
 
-          <p class="hx-personal-note"><span class="hx-pn-full">{t.hero.personalNote}</span><span class="hx-pn-short">{t.hero.personalNoteShort}</span></p>
+          <p class="hx-personal-note"><span class="hx-pn-full">{withKeys(t.hero.personalNote, t.hero.personalNoteKeys).map((part, i) => (i % 2 ? <b class="hx-key">{part}</b> : part))}</span><span class="hx-pn-short">{t.hero.personalNoteShort}</span></p>
 
           <div class="hx-aside-right">
             <div class="hx-chip-card hx-frosted-card">
@@ -197,7 +194,10 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
               ))}
             </div>
 
-            <p class="hx-tagline" data-morph-source="tagline">{t.hero.tagline}</p>
+            {/* One child on purpose: the scroll morph measures the children of its sources. */}
+            <p class="hx-tagline" data-morph-source="tagline">
+              <span class="hx-tagline-text">{withKeys(t.hero.tagline, t.hero.taglineKeys).map((part, i) => (i % 2 ? <b class="hx-key">{part}</b> : part))}</span>
+            </p>
           </div>
 
           <div class="hx-actions">
@@ -1104,28 +1104,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
   .hx-nav-right {
     right: clamp(1.5rem, 4vw, 2.8vw);
-  }
-
-  /* Separators are real DOM siblings between `.hx-nav-item`s (inserted in
-     the markup, not a `::after` on the link) so they can be vertically
-     centered independently of text baseline metrics — a baseline-anchored
-     "|" pseudo-element sat visibly low. `aria-hidden`, `align-self: center`
-     + `line-height: 1` (the flex row's own `align-items: center` already
-     centers it too — both are set for robustness), and NOT nested inside
-     `.hx-nav-item`/`RollLink`, so it never participates in the rollover
-     hover animation. Color is `--color-ink` (real black), inherited from
-     `.hx-nav` — previously dimmed to a fixed 40% opacity, which read as
-     gray instead of black even at rest. Opacity now reads ONLY
-     the scroll timeline, which tweens their own `opacity` (they have no
-     sidebar equivalent — see Section 4 of the scroll spec). They are tweened
-     directly, not through a proxy + `onUpdate`: a page loaded already
-     scrolled (hot reload, scroll restoration) renders the timeline without
-     firing callbacks, which used to leave the bars visible. */
-  .hx-nav-sep {
-    align-self: center;
-    line-height: 1;
-    font-weight: 400;
-    color: rgba(224, 197, 139, 0.62);
   }
 
   .hx-nav :global(a:hover),
@@ -2042,12 +2020,16 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       height: min(195svh, 1700px);
     }
 
+    /* The title grows with the window instead of jumping to its full size at
+       1600px, where it ran over the metric cards (up to about 1745px wide:
+       easy to hit with browser zoom). The `svh` limit keeps it off the
+       buttons in very short windows. Full size from about 1780x730. */
     .hx-title-line:not(.hx-title-highlight) {
-      font-size: clamp(2.38rem, 4.76vw, 4.13rem);
+      font-size: min(4.13rem, calc(11.2vw - 134px), 8.7svh);
     }
 
     .hx-title-highlight mark {
-      font-size: clamp(2.54rem, 5.08vw, 4.41rem);
+      font-size: min(4.41rem, calc(11.96vw - 143px), 9.3svh);
     }
   }
 
@@ -3790,6 +3772,364 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
     );
   }
 
+  /* --- Depth (23 Dec 2026) ---------------------------------------------------
+     The figure cards, the traits card and the two pills at the top are solids,
+     like the CHISU letters: deep dark sides with a gold line on the back edges.
+     A piece left of the centre shows its right side; one on the right, its left.
+     The sides are the element's own background under two transparent borders
+     (--hx-depth wide), so every screen size keeps its paddings; ::after is the
+     front and ::before the gold rim on it. Needs the cut corners above. */
+  .hx-pin[data-card-shape="cut"] .hx-metric-card {
+    --c: var(--hx-cut);
+    --hx-depth: 10px;
+    border-right: var(--hx-depth) solid transparent;
+    border-bottom: var(--hx-depth) solid transparent;
+    border-left: 0;
+    clip-path: polygon(
+      var(--c) 0,
+      calc(100% - var(--hx-depth)) 0,
+      100% var(--hx-depth),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      var(--hx-depth) 100%,
+      0 calc(100% - var(--hx-depth)),
+      0 var(--c)
+    );
+    background:
+      linear-gradient(to left, #e9c866 2px, transparent 2px),
+      linear-gradient(to top, #e9c866 2px, transparent 2px),
+      linear-gradient(135deg, transparent calc(100% - var(--c) * 0.707 - 2px), #e9c866 0 calc(100% - var(--c) * 0.707), transparent 0),
+      conic-gradient(from 0deg at calc(100% - var(--hx-depth) - var(--c) / 2) calc(100% - var(--hx-depth) - var(--c) / 2),
+        #6a4f19 0deg, #3d2c0c 135deg, #171004 135deg, #2a1e08 270deg, #6a4f19 360deg);
+    background-origin: border-box;
+  }
+
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-lang-desktop,
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-motion-desktop {
+    --hx-depth: 9px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-lang-desktop {
+    border-right: var(--hx-depth) solid transparent;
+    border-bottom: var(--hx-depth) solid transparent;
+    border-left: 0;
+    clip-path: polygon(
+      var(--c) 0,
+      calc(100% - var(--hx-depth)) 0,
+      100% var(--hx-depth),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      var(--hx-depth) 100%,
+      0 calc(100% - var(--hx-depth)),
+      0 var(--c)
+    );
+    background:
+      linear-gradient(to left, #e9c866 2px, transparent 2px),
+      linear-gradient(to top, #e9c866 2px, transparent 2px),
+      linear-gradient(135deg, transparent calc(100% - var(--c) * 0.707 - 2px), #e9c866 0 calc(100% - var(--c) * 0.707), transparent 0),
+      conic-gradient(from 0deg at calc(100% - var(--hx-depth) - var(--c) / 2) calc(100% - var(--hx-depth) - var(--c) / 2),
+        #6a4f19 0deg, #3d2c0c 135deg, #171004 135deg, #2a1e08 270deg, #6a4f19 360deg);
+    background-origin: border-box;
+  }
+
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-motion-desktop {
+    border-right: 0;
+    border-bottom: var(--hx-depth) solid transparent;
+    border-left: var(--hx-depth) solid transparent;
+    clip-path: polygon(
+      calc(var(--hx-depth) + var(--c)) 0,
+      100% 0,
+      100% calc(100% - var(--hx-depth) - var(--c)),
+      calc(100% - var(--hx-depth)) calc(100% - var(--c)),
+      calc(100% - var(--hx-depth) - var(--c)) 100%,
+      0 100%,
+      0 calc(var(--c) + var(--hx-depth)),
+      var(--hx-depth) var(--c)
+    );
+    background:
+      linear-gradient(to right, #e9c866 2px, transparent 2px),
+      linear-gradient(to top, #e9c866 2px, transparent 2px),
+      linear-gradient(135deg, transparent calc(100% - (var(--c) + var(--hx-depth)) * 0.707 - 2px), #e9c866 0 calc(100% - (var(--c) + var(--hx-depth)) * 0.707), transparent 0),
+      conic-gradient(from 0deg at var(--hx-depth) calc(100% - var(--hx-depth)),
+        #6a4f19 0deg, #2a1e08 90deg, #171004 225deg, #3d2c0c 225deg, #6a4f19 360deg);
+    background-origin: border-box;
+  }
+
+  .hx-pin[data-card-shape="cut"] .hx-metric-card::after,
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-lang-desktop::after,
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-motion-desktop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    border: 0;
+    border-radius: 0;
+    pointer-events: none;
+    background: linear-gradient(150deg, #33270d, #17120a 55%, #241a08);
+    clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  }
+
+  /* Phones and tablets: each card is wider by its side, so the front (and the
+     text on it) keeps the width set for that screen. */
+  @media (max-width: 899px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      flex-basis: calc(8.6rem + var(--hx-depth));
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 899px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      flex-basis: calc(13rem + var(--hx-depth));
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 899px) and (max-height: 900px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      flex-basis: calc(11.5rem + var(--hx-depth));
+    }
+  }
+
+  /* Small or low phones have no room to spare: a thinner side, taken out of
+     the card's own padding, so it is not a pixel bigger than without depth. */
+  @media (max-width: 640px) and (max-height: 680px), (max-width: 359px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      --hx-depth: 6px;
+      padding: calc(0.6rem - 3px) calc(0.75rem - 3px);
+    }
+  }
+
+  @media (max-width: 359px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      padding: calc(0.5rem - 3px) calc(0.6rem - 3px);
+    }
+  }
+
+  /* The traits are a card only from 900px up; on phones, the figure card on
+     the right shows its other side. */
+  @media (max-width: 899px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      border-right: 0;
+      border-bottom: var(--hx-depth) solid transparent;
+      border-left: var(--hx-depth) solid transparent;
+      clip-path: polygon(
+        calc(var(--hx-depth) + var(--c)) 0,
+        100% 0,
+        100% calc(100% - var(--hx-depth) - var(--c)),
+        calc(100% - var(--hx-depth)) calc(100% - var(--c)),
+        calc(100% - var(--hx-depth) - var(--c)) 100%,
+        0 100%,
+        0 calc(var(--c) + var(--hx-depth)),
+        var(--hx-depth) var(--c)
+      );
+      background:
+        linear-gradient(to right, #e9c866 2px, transparent 2px),
+        linear-gradient(to top, #e9c866 2px, transparent 2px),
+        linear-gradient(135deg, transparent calc(100% - (var(--c) + var(--hx-depth)) * 0.707 - 2px), #e9c866 0 calc(100% - (var(--c) + var(--hx-depth)) * 0.707), transparent 0),
+        conic-gradient(from 0deg at var(--hx-depth) calc(100% - var(--hx-depth)),
+          #6a4f19 0deg, #2a1e08 90deg, #171004 225deg, #3d2c0c 225deg, #6a4f19 360deg);
+      background-origin: border-box;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2) {
+      --hx-depth: clamp(14px, min(1.45vw, 3svh), 22px);
+      /* The side grows outwards: the front keeps its width. */
+      margin-right: calc(var(--hx-depth) * -1);
+    }
+
+    .hx-pin[data-card-shape="cut"] .hx-chip-card.hx-frosted-card {
+      --c: var(--hx-cut);
+      --hx-depth: clamp(14px, min(1.45vw, 3svh), 22px);
+      border-right: 0;
+      border-bottom: var(--hx-depth) solid transparent;
+      border-left: var(--hx-depth) solid transparent;
+      clip-path: polygon(
+        calc(var(--hx-depth) + var(--c)) 0,
+        100% 0,
+        100% calc(100% - var(--hx-depth) - var(--c)),
+        calc(100% - var(--hx-depth)) calc(100% - var(--c)),
+        calc(100% - var(--hx-depth) - var(--c)) 100%,
+        0 100%,
+        0 calc(var(--c) + var(--hx-depth)),
+        var(--hx-depth) var(--c)
+      );
+      background:
+        linear-gradient(to right, #e9c866 2px, transparent 2px),
+        linear-gradient(to top, #e9c866 2px, transparent 2px),
+        linear-gradient(135deg, transparent calc(100% - (var(--c) + var(--hx-depth)) * 0.707 - 2px), #e9c866 0 calc(100% - (var(--c) + var(--hx-depth)) * 0.707), transparent 0),
+        conic-gradient(from 0deg at var(--hx-depth) calc(100% - var(--hx-depth)),
+          #6a4f19 0deg, #2a1e08 90deg, #171004 225deg, #3d2c0c 225deg, #6a4f19 360deg);
+      background-origin: border-box;
+    }
+
+    .hx-pin[data-card-shape="cut"] .hx-chip-card.hx-frosted-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      display: block;
+      border: 0;
+      border-radius: 0;
+      pointer-events: none;
+      background: linear-gradient(150deg, #33270d, #17120a 55%, #241a08);
+      clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+    }
+
+    /* A clipped box cannot cast its own shadow: the parents cast it. */
+    .hx-pin[data-card-shape="cut"] .hx-metrics,
+    .hx-pin[data-card-shape="cut"] .hx-aside-right {
+      filter: drop-shadow(0 16px 14px rgb(0 0 0 / 42%));
+    }
+  }
+
+  /* The sides take room towards the title, so the pieces step back where it is
+     close. From 1400px the figure cards have space on the menu side (the
+     larger value near 1400px also ends an older overlap there). */
+  @media (min-width: 1400px) {
+    .hx-pin[data-card-shape="cut"] .hx-metrics {
+      margin-left: calc(-1 * max(22px, 670px - 45vw));
+    }
+  }
+
+  /* 1280 to 1399px is the tightest range: shallower sides, and each card moves
+     outwards only as far as the menu allows. */
+  @media (min-width: 1280px) and (max-width: 1399px) {
+    .hx-pin[data-card-shape="cut"] .hx-metric-card,
+    .hx-pin[data-card-shape="cut"] .hx-metric-card:nth-child(2),
+    .hx-pin[data-card-shape="cut"] .hx-chip-card.hx-frosted-card {
+      --hx-depth: 14px;
+    }
+
+    .hx-pin[data-card-shape="cut"] .hx-metrics {
+      margin-left: calc(-1 * clamp(0px, 27.7vw - 360px, 14px));
+    }
+
+    .hx-pin[data-card-shape="cut"] .hx-chip-card.hx-frosted-card {
+      margin-right: -14px;
+    }
+  }
+
+  /* The clip also cuts the focus outline: light up the rim instead. */
+  :global(html:has(#hx-pin[data-card-shape="cut"])) .hx-motion-desktop:focus-visible::before {
+    background: #fff6cf;
+  }
+
+  /* --- Depth, part 2: the two sentences and the menu -------------------------
+     Each sentence of the bottom corners has a metal bar beside it and its key
+     words in gold. */
+  .hx-pin:not(.hx-static) .hx-personal-note::before,
+  .hx-pin:not(.hx-static) .hx-tagline::after {
+    width: 9px;
+    background:
+      linear-gradient(0deg, #3d2c0c 0 4px, transparent 4px),
+      linear-gradient(90deg, #fbe999 0 2px, #c19b3d 2px 5px, #4c3812 5px);
+    clip-path: polygon(0 0, 5px 0, 9px 4px, 9px 100%, 4px 100%, 0 calc(100% - 4px));
+  }
+
+  /* The menu words are gold metal buttons, like the side menu they turn into
+     on scroll. The slant is on the plate behind, so the text stays straight. */
+  .hx-pin .hx-nav {
+    gap: clamp(0.35rem, 0.55vw, 0.5rem);
+    text-shadow: none;
+    /* The words stay at the height they had before the padding. */
+    margin-top: -0.55rem;
+  }
+
+  .hx-pin .hx-nav :global(.roll-link) {
+    position: relative;
+    isolation: isolate;
+    padding: 0.55rem clamp(0.6rem, 0.9vw, 0.95rem);
+  }
+
+  .hx-pin .hx-nav :global(.roll-link::before) {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(-6deg);
+    background:
+      linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 30%) 31%, transparent 52%),
+      linear-gradient(180deg, #ecd06a, #c19b3d 50%, #a98530);
+    box-shadow: inset 0 1px 0 #fff1ae, inset 0 0 0 1px #8f6c24, 0 2px 0 #6a4f19, 0 4px 0 #3d2c0c,
+      0 9px 12px rgb(0 0 0 / 45%);
+  }
+
+  .hx-pin .hx-nav :global(.roll-link:hover::before),
+  .hx-pin .hx-nav :global(.roll-link:focus-visible::before) {
+    filter: brightness(1.12);
+  }
+
+  .hx-pin .hx-nav :global(.roll-link:focus-visible) {
+    outline: 2px solid #fff6cf;
+    outline-offset: 4px;
+  }
+
+  .hx-pin .hx-nav :global(.roll-current),
+  .hx-pin .hx-nav :global(.roll-clone) {
+    color: #211b0e;
+    text-shadow: none;
+  }
+
+  .hx-key {
+    font-weight: 700;
+    color: #f4d875;
+  }
+
+  .hx-tagline-text {
+    display: block;
+  }
+
+  @media (min-width: 900px) {
+    .hx-pin:not(.hx-static) .hx-tagline {
+      position: relative;
+    }
+
+    .hx-pin:not(.hx-static) .hx-personal-note::before,
+    .hx-pin:not(.hx-static) .hx-tagline::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: -4px;
+    }
+
+    .hx-pin:not(.hx-static) .hx-personal-note::before {
+      left: -1.35rem;
+    }
+
+    .hx-pin:not(.hx-static) .hx-tagline::after {
+      right: -1.35rem;
+      transform: scaleX(-1);
+      /* Faded by the scroll timeline before the sentence moves to the sidebar. */
+      opacity: var(--hx-bar, 1);
+    }
+  }
+
+  /* In three columns the sentence sits in the flow, close to the edge. */
+  @media (min-width: 900px) and (max-width: 1279px) {
+    .hx-pin:not(.hx-static) .hx-personal-note {
+      position: relative;
+      inset: auto;
+    }
+
+    .hx-pin:not(.hx-static) .hx-personal-note::before {
+      left: -1.1rem;
+    }
+
+    .hx-pin:not(.hx-static) .hx-tagline::after {
+      right: -1.1rem;
+    }
+  }
+
   /* --- Bottom bar (14 Dec 2026): the open menu ------------------------------
      Its last row repeats the closed bar: language, animations and the same
      round key (now a close button) in the same place. */
@@ -4465,9 +4805,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
         // to `closingTargets`' existing array/stagger/count.
         const personalNote = introMotionEl.querySelector<HTMLElement>(".hx-personal-note");
 
-        // Computed BEFORE any `await` -- guarantees `entranceAllTargets` is
-        // always populated, even if an unexpected error aborts this
-        // function early (see the `.catch()` on `playEntrance()` below).
         const allTargets = [...letters, portraitImg, ...titleLines, ...closingTargets, personalNote].filter(
           (el): el is HTMLElement => el !== null
         );
@@ -4639,7 +4976,7 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
       // travels — on its own, via a measured translate+scale, never as a
       // group — toward the sidebar element tagged `data-morph-target` with
       // the same key. Elements with no sidebar equivalent (portrait, title,
-      // chip card, actions, nav separators) just fade out in place with at
+      // chip card, actions) just fade out in place with at
       // most a tiny leftward drift. `.hx-full-hero-scroll-motion` itself is
       // never transformed. There are only 3 states now (A/B/C) — the old
       // 4th state ("About Me transition") was removed entirely (see the
@@ -4835,14 +5172,8 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
           0
         );
 
-        // Nav separators ("|") have no sidebar equivalent and no position
-        // tween of their own (only the surrounding nav-item TEXT travels) —
-        // so they used to linger, visibly stationary, while the text
-        // around them moved away, reading as orphaned floating bars.
-        // Faded quickly and early (10%->28%) instead, so they're gone
-        // before the nav items have travelled far.
-        const navSeps = Array.from(pinEl.querySelectorAll<HTMLElement>(".hx-nav-sep"));
-        tl.fromTo(navSeps, { opacity: 1 }, { opacity: 0, duration: 0.18 }, 0.1);
+        const tagline = introMotionEl.querySelector<HTMLElement>(".hx-tagline");
+        if (tagline) tl.fromTo(tagline, { "--hx-bar": 1 }, { "--hx-bar": 0, duration: 0.18 }, 0.1);
 
         // Elements with NO sidebar equivalent (portrait, title, chip
         // card, actions, personal note): fade out early and quickly
@@ -4956,7 +5287,6 @@ const wordmarkSrc = `${base}/assets/images/hero-wordmark-gold.webp`;
 
       function clearScrollDrivenState() {
         pinEl.style.removeProperty("--portrait-blur");
-        gsap.set(Array.from(pinEl.querySelectorAll<HTMLElement>(".hx-nav-sep")), { clearProps: "opacity" });
         const morphSources = Array.from(introMotionEl.querySelectorAll<HTMLElement>("[data-morph-source]"));
         const noTargetGroup = collectNoTargetGroup();
         gsap.set([...morphSources, ...noTargetGroup], { clearProps: "all" });
