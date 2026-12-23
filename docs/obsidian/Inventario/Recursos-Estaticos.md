@@ -23,11 +23,11 @@ Tamaños exactos en bytes, medidos el 23 de octubre de 2026 (antes: 10 de septie
 | [public/assets/images/hero-background-gold-alternative.png](../../../public/assets/images/hero-background-gold-alternative.png) | 2.341.187 | Fondo activo del Hero mediante CSS y textura desaturada de About |
 | [public/assets/images/hero-wordmark-gold.png](../../../public/assets/images/hero-wordmark-gold.png) | 1.991.664 | Marca del Hero y sidebar |
 | [public/assets/images/profile-cutout-alt.png](../../../public/assets/images/profile-cutout-alt.png) | 143.795 | Retrato activo, provisional |
-| [public/assets/images/section-title-contacto-es.webp](../../../public/assets/images/section-title-contacto-es.webp) | 167.828 | Título gráfico «CONTACTO» (2000×1145, alfa); recorte solo por CSS |
-| [public/assets/images/section-title-faq-es.webp](../../../public/assets/images/section-title-faq-es.webp) | 61.656 | Título gráfico «FAQ» |
-| [public/assets/images/section-title-proyectos-es.webp](../../../public/assets/images/section-title-proyectos-es.webp) | 195.824 | Título gráfico «PROYECTOS» |
-| [public/assets/images/section-title-servicios-es.webp](../../../public/assets/images/section-title-servicios-es.webp) | 195.882 | Título gráfico «SERVICIOS» |
-| [public/assets/images/section-title-tools-es.webp](../../../public/assets/images/section-title-tools-es.webp) | 103.662 | Título gráfico «TOOLS» |
+| [public/assets/images/section-title-contacto-es.webp](../../../public/assets/images/section-title-contacto-es.webp) | 98.026 | Título gráfico «CONTACTO» (1400×802, alfa); recorte solo por CSS |
+| [public/assets/images/section-title-faq-es.webp](../../../public/assets/images/section-title-faq-es.webp) | 37.190 | Título gráfico «FAQ» |
+| [public/assets/images/section-title-proyectos-es.webp](../../../public/assets/images/section-title-proyectos-es.webp) | 113.534 | Título gráfico «PROYECTOS» |
+| [public/assets/images/section-title-servicios-es.webp](../../../public/assets/images/section-title-servicios-es.webp) | 111.994 | Título gráfico «SERVICIOS» |
+| [public/assets/images/section-title-tools-es.webp](../../../public/assets/images/section-title-tools-es.webp) | 61.330 | Título gráfico «TOOLS» |
 | [public/assets/skills/after-effects.png](../../../public/assets/skills/after-effects.png) | 1.715 | Logo decorativo del stack de About (42 herramientas) |
 | [public/assets/skills/astro.png](../../../public/assets/skills/astro.png) | 2.519 | Logo decorativo del stack de About (42 herramientas) |
 | [public/assets/skills/c.png](../../../public/assets/skills/c.png) | 23.215 | Logo decorativo del stack de About (42 herramientas) |
@@ -75,7 +75,7 @@ Tamaños exactos en bytes, medidos el 23 de octubre de 2026 (antes: 10 de septie
 
 Los dos archivos de `public/ffmpeg/` no están en el repositorio Git (los regenera `npm run copy:ffmpeg-core` desde `node_modules/@ffmpeg/core/dist/esm/`), por eso no llevan enlace. Su tamaño depende de la versión instalada del núcleo.
 
-Las 42 herramientas del stack de About tienen logo local (ver [[Logos-Stack]]); los tres logos del sidebar están documentados en [[Logos-Redes]]. Se retiraron (3 de noviembre de 2026) los recursos sin uso: la fuente Milesdane Trial (licencia personal), `hero-background-gold.png`, `profile-cutout.png`, `profile-cutout-trimmed.png`, `html.png` y `css.png`. Nuevo: `og-chiissuu.png` (1200×630, tarjeta al compartir; se regenera con `scripts/generate-og-image.mjs`). Los títulos gráficos (`about-title-*` PNG y `section-title-*` WebP) no se recortan ni recolorean: sus márgenes transparentes se ocultan con CSS (ver [[Sobre-Mi]]).
+Las 42 herramientas del stack de About tienen logo local (ver [[Logos-Stack]]); los tres logos del sidebar están documentados en [[Logos-Redes]]. Se retiraron (3 de noviembre de 2026) los recursos sin uso: la fuente Milesdane Trial (licencia personal), `hero-background-gold.png`, `profile-cutout.png`, `profile-cutout-trimmed.png`, `html.png` y `css.png`. Nuevo: `og-chiissuu.png` (1200×630, tarjeta al compartir; se regenera con `scripts/generate-og-image.mjs`). Los títulos gráficos (`about-title-*` PNG y `section-title-*` WebP) no se recortan ni recolorean: sus márgenes transparentes se ocultan con CSS (ver [[Sobre-Mi]]). El 23 de diciembre de 2026 se redujeron a 1400 px de ancho (`section-title-*`) y 1600 px (`about-title-*`), calidad WebP 88; `width`, `height` y `crop` de `content/site.js` siguen en las medidas de origen (2000×1145 y 2446×1400) porque el CSS solo usa proporciones.
 
 El hallazgo de «peso elevado de recursos utilizados» (fondo alternativo ~2,34 MB, wordmark ~1,99 MB y los dos títulos PNG de About de ~1,8 MB) está registrado en [[Hallazgos-y-Pendientes]].
 
