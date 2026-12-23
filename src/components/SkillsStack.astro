@@ -104,6 +104,7 @@ const columns = groups.map((group, gi) => {
 
 <style>
   .pt {
+    container: pt / inline-size;
     width: min(100%, 68rem);
     /* The bottom margin leaves room for the fade into Servicios (see
        ServicesBridge, .sb-fade). */
@@ -360,7 +361,8 @@ const columns = groups.map((group, gi) => {
   .pt-cat {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 0.86rem;
+    /* Shrinks with the board so the longest heading never breaks a word. */
+    font-size: min(0.86rem, 1.5cqi);
     font-weight: 700;
     letter-spacing: -0.005em;
     line-height: 1.2;
@@ -486,9 +488,22 @@ const columns = groups.map((group, gi) => {
     }
   }
 
-  /* --- Narrow screens: each group becomes a block of tiles -------------- */
+  /* --- Narrow boards: each group becomes a block of tiles ----------------
+     Decided by the width of the board, not of the screen: next to the
+     sidebar, seven columns do not fit until the window is about 1200px wide.
+     Screens under 900px cap the board so they always land here. */
 
   @media (max-width: 899px) {
+    .pt {
+      max-width: 47.9rem;
+    }
+  }
+
+  @container pt (max-width: 47.9rem) {
+    .pt-cat {
+      font-size: 0.86rem;
+    }
+
     .pt-grid {
       grid-template-columns: 1fr;
       gap: 1.1rem;

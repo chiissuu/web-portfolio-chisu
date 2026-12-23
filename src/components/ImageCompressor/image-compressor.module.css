@@ -62,6 +62,14 @@
   background: #dfc357;
 }
 
+/* Phones: the two labels do not fit side by side, so "after" goes to the foot. */
+@media (max-width: 420px) {
+  .tagAfter {
+    top: auto;
+    bottom: 0.6rem;
+  }
+}
+
 .divider {
   position: absolute;
   top: 0;

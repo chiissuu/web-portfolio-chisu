@@ -4,7 +4,7 @@
 /* Form on the left, result on the right, when the panel is wide enough. */
 .split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   align-items: start;
   gap: 1.4rem;
 }
